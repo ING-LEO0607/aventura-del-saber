@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aventura del Saber</title>
+<style>
+:root{--bg:#fff7e6;--card:#fff;--ink:#2d2a4a;--a:#ff6b6b;--b:#4ecdc4;--d:#6c5ce7;--ok:#2ecc71;--bad:#e74c3c}
+@media(prefers-color-scheme:dark){:root{--bg:#1d1b3a;--card:#2b2859;--ink:#fff7e6}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:"Comic Sans MS","Trebuchet MS",system-ui,sans-serif;display:flex;justify-content:center}
+#app{width:100%;max-width:660px;padding:14px;text-align:center}
+h1{font-size:1.8rem;margin:.3em 0}
+.sub{opacity:.85;margin:8px 0}
+.mus{position:fixed;top:8px;right:8px;z-index:60;font-size:1.2rem}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mbtn{border:0;border-radius:22px;padding:14px 6px;font:inherit;font-size:1.05rem;font-weight:bold;color:#fff;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.2)}
+.mbtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.mbtn span{display:block;font-size:2.3rem}
+.mbtn .st{font-size:.85rem;margin-top:2px}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:bold;gap:8px;padding-right:44px}
+.bar{height:12px;background:rgba(0,0,0,.12);border-radius:8px;margin:10px 0 12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.q{background:var(--card);border-radius:24px;padding:16px;box-shadow:0 6px 0 rgba(0,0,0,.1)}
+.big{font-size:4.2rem;line-height:1.15;word-break:break-all}
+.dot{display:inline-block;width:80px;height:80px;border-radius:50%;border:4px solid var(--ink)}
+.qt{font-size:1.4rem;font-weight:bold;margin:8px 0}
+.opts{display:grid;gap:10px;margin-top:12px}
+.opt{border:3px solid var(--d);background:var(--card);color:var(--ink);border-radius:18px;padding:13px;font:inherit;font-size:1.3rem;font-weight:bold;cursor:pointer}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.bad{background:var(--bad);border-color:var(--bad);color:#fff;animation:shake .4s}
+.listen{margin-top:10px;background:#6c5ce7;color:#fff;border:0;border-radius:14px;padding:10px 14px;font:inherit;font-weight:bold;cursor:pointer}.listen:active{transform:scale(.97)}.fb{min-height:2.4em;font-size:1.1rem;font-weight:bold;margin-top:10px}.learn{margin-top:12px;padding:13px;background:#fff8d9;border-left:5px solid #f0b429;border-radius:12px;color:#493b16;font-size:1rem;line-height:1.45;text-align:left}.learn b{display:block;margin-bottom:4px}
+.small{border:0;background:var(--b);color:#fff;border-radius:14px;padding:9px 13px;font:inherit;font-size:1rem;font-weight:bold;cursor:pointer}
+.lv{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
+.lvb{background:#aaa}.lvb.on{background:var(--d);transform:scale(1.08)}
+.tw{display:flex;align-items:center;gap:10px;margin:4px 0 10px;text-align:left}
+.tch{font-size:3.8rem;line-height:1;flex:none}
+.tch.yay{animation:yay .6s 2}.tch.sad{animation:sad .5s 2}
+.bubble{flex:1;background:var(--card);border-radius:20px;padding:9px 13px;font-weight:bold;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+.pick,.ages{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 12px}
+.pk,.age{border:3px solid transparent;background:var(--bg);color:var(--ink);border-radius:16px;padding:6px 10px;font:inherit;cursor:pointer;font-size:1.8rem}
+.age{font-size:1.2rem;font-weight:bold;min-width:46px}
+.pk small{display:block;font-size:.7rem;font-weight:bold}
+.pk.sel,.age.sel{border-color:var(--ok);transform:scale(1.1)}
+input{font:inherit;font-size:1.3rem;text-align:center;padding:10px;border-radius:14px;border:3px solid var(--d);width:100%;background:var(--card);color:var(--ink)}
+.slots,.tiles{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.slot{min-width:60px;padding:10px 8px;border:3px dashed var(--d);border-radius:14px;font-weight:bold;font-size:1.1rem}
+.slot.fill{border-style:solid;background:var(--ok);color:#fff;animation:pop .4s}
+.tile{border:0;background:var(--d);color:#fff;border-radius:14px;padding:12px 14px;font:inherit;font-size:1.15rem;font-weight:bold;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.tile.gone{visibility:hidden}.tile.bad{background:var(--bad);animation:shake .4s}
+.mem{display:grid;gap:8px;margin-top:10px}
+.mc{min-height:84px;border:0;border-radius:16px;background:var(--d);color:#fff;font:inherit;font-size:1.25rem;font-weight:bold;cursor:pointer;word-break:break-word;padding:4px}
+.mc.up{background:#fff;color:#222;animation:pop .3s}.mc.dn{background:var(--ok);color:#fff}
+.stars span{display:inline-block;font-size:3.4rem;animation:pop .6s both}.stars .off{filter:grayscale(1) opacity(.35)}
+.fx{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:50}
+.fx b{font-size:clamp(2rem,10vw,3.6rem);color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.3);padding:10px 24px;border-radius:30px;animation:banner 1.4s forwards}
+.fx.no b{animation:bad 1s forwards}
+.cf{position:fixed;top:-50px;pointer-events:none;z-index:49;animation:fall 1.9s linear forwards}
+@keyframes cardmix{0%{transform:translate(0,0) rotate(0)}35%{transform:translate(12px,-10px) rotate(8deg)}70%{transform:translate(-10px,8px) rotate(-7deg)}100%{transform:translate(0,0) rotate(0)}}
+@keyframes pop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.3) rotate(8deg)}100%{transform:scale(1)}}
+@keyframes hop{50%{transform:translateY(-16px) scale(1.45)}}
+@keyframes wig{50%{transform:rotate(10deg) scale(1.12)}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes yay{50%{transform:translateY(-24px) scale(1.25) rotate(10deg)}}
+@keyframes sad{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+@keyframes banner{0%{transform:scale(0) rotate(-12deg);opacity:0}25%{transform:scale(1.2) rotate(4deg);opacity:1}70%{transform:scale(1);opacity:1}100%{transform:scale(.9) translateY(-30px);opacity:0}}
+@keyframes bad{0%{transform:scale(0)}15%{transform:scale(1.1) translateX(-14px);opacity:1}35%{transform:translateX(14px)}55%{transform:translateX(-10px)}75%{transform:translateX(8px)}100%{opacity:0}}
+@keyframes fall{to{transform:translateY(112vh) rotate(540deg)}}
+.sg{display:grid;gap:3px;margin:10px auto;max-width:min(94vw,460px)}
+.sc{aspect-ratio:1;font:inherit;font-weight:bold;font-size:clamp(1rem,5vw,1.5rem);padding:0;border:2px solid #ddd;border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+.sc.sel{background:#ffeaa7;border-color:#f39c12;color:#2d2a4a}
+.sc.found{background:var(--ok);border-color:var(--ok);color:#fff}
+.wd{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.wd span{background:var(--b);color:#fff;border-radius:999px;padding:6px 12px;font-weight:bold}
+.wd span.done{text-decoration:line-through;opacity:.45}
+</style>
+
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#2563eb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(err => console.log("SW:", err));
+  });
+}
+</script>
+</head>
+<body>
+<button id="mus" class="small mus" onclick="togSnd()">🎵</button>
+<div id="app"></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+const $=s=>document.querySelector(s),rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,k)=>shuffle(a).slice(0,k);
+const ld=(k,v)=>{try{const x=localStorage.getItem(k);return x===null?v:JSON.parse(x)}catch(e){return v}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const TOTAL=12,TE=["🦉","🐶","🐱","🐵","🐰"],TN=["Búho","Perrito","Gatita","Monito","Conejita"],DN=["Fácil","Medio","Difícil"],DC=["🟢","🟡","🔴"];
+let U=null,d=ld("avs_d",0),best={},snd=ld("avs_s",true);
+// Firebase: autenticación con nombre de usuario y contraseña, y ranking compartido.
+const firebaseConfig={apiKey:"AIzaSyDVibBa3sBlT4ROxqBzsVGuDnBtQQO9_cY",authDomain:"aventura-del-saber-9b45e.firebaseapp.com",projectId:"aventura-del-saber-9b45e",storageBucket:"aventura-del-saber-9b45e.firebasestorage.app",messagingSenderId:"1033943960253",appId:"1:1033943960253:web:7ff1f795aceaa89a9a05d4"};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.firestore();
+// Long polling evita el error "client is offline" en redes/WebViews que bloquean WebChannel.
+db.settings({experimentalForceLongPolling:true});
+const FS=firebase.firestore.FieldValue;
+let authBusy=false;
+const userEmail=name=>name.trim().toLowerCase()+"@aventura-saber.app";
+const cleanName=name=>name.trim().toLowerCase().replace(/[^a-z0-9_-]/g,"");
+let mode,n,score,streak=0,cur,locked,used=[],tmp={},scr=0;
+const lvl=()=>U.age<=5?"ini":"pri";
+const show=h=>{scr++;$("#app").innerHTML=h;stats()};
+const stats=()=>{const s=$("#st");if(s&&s.dataset.k!=="m")s.textContent=`🔥${streak} ⭐${score}`};
+const setBub=t=>{const b=$("#bub");if(b)b.textContent=t};
+const mood=c=>{const t=$("#tch");if(!t)return;t.classList.remove("yay","sad");void t.offsetWidth;t.classList.add(c);setTimeout(()=>t.classList.remove(c),1300)};
+
+/* ---------- música y sonidos (todo generado, sin archivos) ---------- */
+let ac,mt,bi=0;
+function AC(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==="suspended")ac.resume();return ac}
+function note(f,t,du,ty,v){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+du);o.start(t);o.stop(t+du+.05)}
+const SC=[262,294,330,392,440,523,587,659],PAT=[[0,2,4,2,3,1,2,0],[4,5,4,2,3,2,1,0],[0,2,3,4,5,4,3,2],[2,4,5,7,5,4,2,3]],BS=[131,175,196,165];
+function bar(){if(!ac||!snd)return;const t=ac.currentTime+.05,k=bi++%4;PAT[k].forEach((x,i)=>note(SC[x],t+i*.3,.28,"triangle",.035));note(BS[k],t,1.1,"sine",.05);note(BS[k],t+1.2,1.1,"sine",.04)}
+function music(){clearInterval(mt);mt=null;if(snd&&AC()){bar();mt=setInterval(bar,2400)}}
+function togSnd(){snd=!snd;sv("avs_s",snd);$("#mus").textContent=snd?"🎵":"🔇";music()}
+// Lectura en voz alta: usa una voz española disponible en el dispositivo.
+function sayText(text){if(!window.speechSynthesis||!text)return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text));u.lang="es-PE";u.rate=.88;u.pitch=1.18;u.volume=1;const vs=window.speechSynthesis.getVoices();const v=vs.find(x=>/es[-_]?(PE|MX|US|ES)/i.test(x.lang)&&/female|mujer|paulina|monica|helena|sabina|luciana|sofia|google/i.test(x.name))||vs.find(x=>/^es/i.test(x.lang));if(v)u.voice=v;window.speechSynthesis.speak(u)}
+function sfx(k,x){if(!snd||!AC())return;const t=ac.currentTime+.02,S={ex:[[523,0],[659,.1],[784,.2],[1047,.32]],sr:[[523,0],[659,.08],[784,.16],[1047,.24],[1319,.36]],ok:[[523,0],[659,.12]],no:[[220,0],[165,.18]],win:[[523,0],[659,.15],[784,.3],[1047,.45],[784,.6],[1047,.75]],tick:[[500+(x||0)*70,0]]}[k]||[];
+ S.forEach(([f,o])=>note(f,t+o,k=="no"?.3:.2,k=="no"?"sawtooth":"triangle",k=="no"?.05:.11))}
+document.addEventListener("pointerdown",()=>{if(snd&&U&&!mt)music()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){clearInterval(mt);mt=null}});
+
+/* ---------- animaciones de resultado ---------- */
+function confetti(c){const E=["⭐","🎉","✨","🎈","🌟","🍬"];for(let i=0;i<c;i++){const s=document.createElement("span");s.className="cf";s.textContent=E[rnd(6)];s.style.left=rnd(100)+"vw";s.style.animationDelay=Math.random()*.6+"s";s.style.fontSize=1.2+Math.random()*1.6+"rem";document.body.appendChild(s);setTimeout(()=>s.remove(),2700)}}
+function fx(k){const T={ex:["¡EXCELENTE!","#2ecc71","🎉"],sr:["¡SÚPER RACHA!","#ff6b00","🔥"],ok:["¡Bien!","#3498db","👍"],no:["¡Uy! Otra vez","#e74c3c","🙈"]}[k];
+ const e=document.createElement("div");e.className="fx "+k;e.innerHTML=`<b style="background:${T[1]}">${T[2]} ${T[0]}</b>`;document.body.appendChild(e);setTimeout(()=>e.remove(),1450);
+ if(k=="ex"||k=="sr")confetti(k=="sr"?42:26);sfx(k);mood(k=="no"?"sad":"yay")}
+
+/* ---------- contenido ---------- */
+const things=[["🐶","perro"],["🐱","gato"],["🐮","vaca"],["🐸","rana"],["🐘","elefante"],["🦁","león"],["🐵","mono"],["🐷","cerdo"],["🐔","gallina"],["🐢","tortuga"],["🐟","pez"],["🦋","mariposa"],["🍎","manzana"],["🍌","plátano"],["🍇","uva"],["🍓","fresa"],["🍊","naranja"],["🍉","sandía"],["🐴","caballo"],["🐑","oveja"],["🐰","conejo"],["🐻","oso"],["🐍","serpiente"],["🐝","abeja"],["🏠","casa"],["🚗","carro"],["🌳","árbol"],["☀️","sol"],["🌙","luna"],["📘","libro"],["⚽","pelota"],["🍞","pan"],["🥕","zanahoria"],["🍍","piña"],["🥚","huevo"],["🚌","bus"]];
+const norm1=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const SH=[["⭕","círculo"],["🔺","triángulo"],["🟦","cuadrado"],["⭐","estrella"],["❤️","corazón"],["🔷","rombo"]];
+const CO=[["Rojo","#e74c3c"],["Azul","#3498db"],["Verde","#2ecc71"],["Amarillo","#f1c40f"],["Naranja","#e67e22"],["Morado","#8e44ad"],["Rosado","#ff7eb6"],["Café","#8b5a2b"],["Celeste","#6ec6ff"],["Gris","#9aa0a6"]];
+const PA=[["🦙","Llama"],["🌽","Choclo"],["🥔","Papa"],["🏔️","Los Andes"],["🌊","Pacífico"],["🎶","Quena"],["🍗","Pollo a la brasa"],["🐟","Ceviche"],["🦅","Cóndor"],["🛶","Lago Titicaca"],["🌴","Selva"],["🏜️","Costa"],["🧶","Alpaca"],["☕","Café"]];
+const MEM2=[["Perú","Lima"],["Chile","Santiago"],["Argentina","Buenos Aires"],["Colombia","Bogotá"],["Ecuador","Quito"],["Brasil","Brasilia"],["México","Ciudad de México"],["España","Madrid"],["Francia","París"],["Venezuela","Caracas"]];
+const LET=[["A","a"],["B","b"],["C","c"],["D","d"],["E","e"],["M","m"],["P","p"],["S","s"],["T","t"],["L","l"]];
+const NUMW=[["1","uno"],["2","dos"],["3","tres"],["4","cuatro"],["5","cinco"],["6","seis"],["7","siete"]];
+const EM={animales:"🔊",cuerpo:"🧍",peru:"🇵🇪",geo:"🗺️",ciencia:"🔬",lenguaje:"📖",colores:"🎨",figuras:"📐",lectura:"📚",ingles:"🇬🇧",ambiente:"🌱",emociones:"💗",seguridad:"🛡️",arte:"🎨"};
+/* [dificultad 0-2, pregunta, correcta, incorrecta, incorrecta] */
+const BK={
+animales:[[0,"¿Quién dice «guau»?","El perro","El gato","La vaca"],[0,"¿Quién dice «miau»?","El gato","El perro","El pato"],[0,"¿Quién dice «muuu»?","La vaca","El cerdo","La rana"],[0,"¿Quién dice «cuac»?","El pato","El león","El gato"],[0,"¿Quién dice «oink oink»?","El cerdo","El gato","El pez"],[0,"¿Quién dice «beee»?","La oveja","El perro","El pato"],[0,"¿Quién dice «pío pío»?","El pollito","El león","La vaca"],[0,"¿Dónde viven los peces?","En el agua","En un árbol","En una casa"],[0,"¿Qué animal tiene rayas blancas y negras?","La cebra","El elefante","El perro"],[0,"¿Cuántas patas tiene un perro?","4","2","6"],
+[1,"¿Qué animal tiene trompa?","El elefante","El mono","La jirafa"],[1,"¿Qué animal nos da leche?","La vaca","La gallina","El pez"],[1,"¿Qué animal pone huevos?","La gallina","La vaca","El perro"],[1,"¿Qué animal tiene el cuello muy largo?","La jirafa","El oso","El conejo"],[1,"¿Qué animal del mar tiene ocho tentáculos?","El pulpo","El delfín","La foca"],[1,"¿Qué animal hace miel?","La abeja","La mosca","La hormiga"],[1,"¿Qué animal es el rey de la selva?","El león","El pato","La rana"],[1,"¿Qué animal se arrastra y no tiene patas?","La serpiente","El perro","La rana"],[1,"¿Qué animal vuela de noche?","El murciélago","El pato","El loro"],[1,"¿Qué animal tiene caparazón?","La tortuga","La rana","El conejo"],
+[2,"¿Qué animal peruano da lana suave?","La alpaca","El pez","La rana"],[2,"¿Qué ave vuela muy alto en los Andes?","El cóndor","El pingüino","El pato"],[2,"¿Cuál es el animal terrestre más rápido?","El guepardo","La tortuga","El elefante"],[2,"¿Cuál es el animal más alto del mundo?","La jirafa","El elefante","El caballo"],[2,"¿Qué ave de la selva tiene muchos colores?","El guacamayo","El pingüino","El búho"],[2,"¿Qué animal de los Andes parece un camello pequeño?","La llama","El conejo","El pato"],[2,"¿Qué animal marino es mamífero?","El delfín","El pulpo","El tiburón"],[2,"¿Cómo se llama el bebé de la vaca?","El ternero","El potrillo","El cordero"],[2,"¿Cómo se llama el bebé de la oveja?","El cordero","El ternero","El potrillo"]],
+cuerpo:[[0,"¿Con qué vemos?","Con los ojos","Con las orejas","Con la nariz"],[0,"¿Con qué oímos?","Con las orejas","Con los ojos","Con la boca"],[0,"¿Con qué olemos?","Con la nariz","Con las manos","Con los pies"],[0,"¿Con qué caminamos?","Con los pies","Con la cabeza","Con las orejas"],[0,"¿Cuántos ojos tenemos?","2","1","3"],[0,"¿Con qué hablamos?","Con la boca","Con los pies","Con las manos"],[0,"¿Qué usamos para masticar?","Los dientes","Las orejas","Los codos"],
+[1,"¿Con qué probamos la comida?","Con la lengua","Con el codo","Con la nariz"],[1,"¿Con qué nos lavamos los dientes?","Con un cepillo","Con un peine","Con un zapato"],[1,"¿Cuántos dedos hay en una mano?","5","4","10"],[1,"¿Qué hacemos para estar sanos?","Comer frutas","Comer solo dulces","No dormir"],[1,"¿Con qué órgano respiramos?","Los pulmones","El corazón","La rodilla"],[1,"¿Qué alimento fortalece los huesos?","La leche","Los dulces","La gaseosa"],[1,"¿Qué debemos tomar para hidratarnos?","Agua","Gaseosa","Café"],[1,"¿Cuál de estos es una verdura?","Zanahoria","Manzana","Pan"],[1,"¿Cuál de estos es una fruta?","Plátano","Lechuga","Arroz"],[1,"¿Para qué nos lavamos las manos?","Para quitar los gérmenes","Para ensuciarnos","Para dormir"],
+[2,"¿Qué late dentro de tu pecho?","El corazón","El estómago","El pie"],[2,"¿Con qué órgano pensamos?","El cerebro","El codo","La rodilla"],[2,"¿Dónde se une el brazo con el antebrazo?","En el codo","En la rodilla","En el tobillo"],[2,"¿Cuántos dientes tiene un adulto?","32","20","10"],[2,"¿Qué órganos limpian la sangre?","Los riñones","El estómago","Los ojos"],[2,"¿Dónde se digiere la comida?","En el estómago","En el cerebro","En el pie"],[2,"¿Qué vitamina nos da el sol?","Vitamina D","Vitamina Z","Vitamina Q"],[2,"¿Cuál es el órgano más grande del cuerpo?","La piel","El corazón","El hígado"]],
+peru:[[0,"¿Cuál es la capital del Perú?","Lima","Cusco","Arequipa"],[0,"¿En qué mes son las Fiestas Patrias?","Julio","Mayo","Diciembre"],[0,"¿Qué ciudadela inca es famosa en el mundo?","Machu Picchu","Caral","Kuélap"],[0,"¿De qué colores es la bandera del Perú?","Rojo y blanco","Azul y amarillo","Verde y blanco"],[0,"¿Qué animal aparece en el escudo del Perú?","La vicuña","El cóndor","El jaguar"],[0,"¿Cuál es un plato típico del Perú?","El ceviche","La pizza","El sushi"],[0,"¿Qué día se celebra la Independencia del Perú?","28 de julio","1 de enero","25 de diciembre"],[0,"¿Cómo se llama el idioma que hablaban los incas?","Quechua","Inglés","Francés"],[0,"¿Cuál es la moneda del Perú?","El sol","El peso","El dólar"],[0,"¿En qué continente está el Perú?","América del Sur","Europa","Asia"],
+[1,"¿Quién proclamó la independencia del Perú?","José de San Martín","Simón Bolívar","Túpac Amaru II"],[1,"¿En qué año se proclamó la independencia?","1821","1810","1900"],[1,"¿Cómo se llama el sistema de nudos de los incas?","Quipu","Tocapu","Chasqui"],[1,"¿Cuál fue la capital del Imperio inca?","Cusco","Lima","Trujillo"],[1,"¿Quién capturó al inca Atahualpa?","Francisco Pizarro","Simón Bolívar","Miguel Grau"],[1,"¿Quién fue el «Caballero de los Mares»?","Miguel Grau","Francisco Bolognesi","José Olaya"],[1,"¿Quién fue el primer inca según la leyenda?","Manco Cápac","Atahualpa","Huáscar"],[1,"¿Quién fue el último gran emperador inca?","Atahualpa","Pachacútec","Manco Cápac"],[1,"¿Qué cultura dibujó las Líneas de Nazca?","Nazca","Inca","Moche"],[1,"¿Cómo se llamaban los mensajeros incas?","Chasquis","Curacas","Amautas"],[1,"El Señor de Sipán pertenece a la cultura…","Moche","Wari","Chavín"],[1,"¿Quién fue Túpac Amaru II?","Un líder indígena que se rebeló","Un virrey español","Un inventor"],[1,"¿Qué guerra enfrentó al Perú contra Chile?","Guerra del Pacífico","Guerra de Troya","Guerra de los Mil Días"],[1,"¿Qué país gobernó el Perú en la época del virreinato?","España","Francia","Inglaterra"],[1,"¿Cómo se llamaba el gobernante español del virreinato?","El virrey","El inca","El curaca"],
+[2,"¿Quién defendió Arica hasta el final en 1880?","Francisco Bolognesi","Andrés Cáceres","Ramón Castilla"],[2,"¿Cómo se llamaba el Imperio inca en quechua?","Tawantinsuyo","Caral","Chavín"],[2,"¿Cuál es la ciudad más antigua de América?","Caral","Lima","Cusco"],[2,"¿Quién lideró la gran rebelión indígena de 1780?","Túpac Amaru II","Manco Inca","Pachacútec"],[2,"¿En qué año fundó Pizarro la ciudad de Lima?","1535","1821","1492"],[2,"¿Qué inca mandó construir Machu Picchu?","Pachacútec","Atahualpa","Huáscar"],[2,"¿Qué batalla selló la independencia en 1824?","Ayacucho","Angamos","Arica"],[2,"¿Quién fue José Olaya?","Un pescador héroe de la independencia","Un virrey","Un inca"],[2,"¿Cuántos suyos tenía el Tawantinsuyo?","4","3","5"],[2,"¿Qué presidente abolió la esclavitud en 1854?","Ramón Castilla","Andrés Cáceres","Nicolás de Piérola"],[2,"¿En qué año fue el combate naval de Angamos?","1879","1821","1900"],[2,"¿Cómo se llama la red de caminos incas?","Qhapaq Ñan","Camino Real","Ruta del Sol"],[2,"¿Cómo se llama la gran fiesta inca del Sol?","Inti Raymi","Carnaval","Corpus Christi"],[2,"¿Qué cultura construyó la ciudad de Chan Chan?","Chimú","Inca","Nazca"],[2,"¿Qué cultura es famosa por el Lanzón y la Cabeza Clava?","Chavín","Moche","Nazca"],[2,"¿Quién fue Micaela Bastidas?","Compañera de lucha de Túpac Amaru II","Una virreina","Una pintora"]],
+geo:[[0,"¿Qué océano baña la costa del Perú?","Pacífico","Atlántico","Índico"],[0,"¿En qué departamento está Machu Picchu?","Cusco","Lima","Puno"],[0,"¿Cuál es el lago navegable más alto del mundo?","Titicaca","Junín","Huacachina"],[0,"¿Cómo se llama la gran cordillera del Perú?","Los Andes","Los Alpes","El Himalaya"],[0,"¿Qué región es el desierto junto al mar?","La costa","La selva","La sierra"],[0,"¿Qué región tiene montañas muy altas?","La sierra","La costa","El mar"],[0,"¿Qué región tiene mucha lluvia y bosques?","La selva","La costa","La sierra"],
+[1,"¿Cuáles son las 3 regiones naturales clásicas?","Costa, sierra y selva","Norte, sur y centro","Mar, río y lago"],[1,"¿Cuál es el río más caudaloso del mundo?","Amazonas","Rímac","Mantaro"],[1,"¿En qué departamento están las Líneas de Nazca?","Ica","Piura","Tacna"],[1,"¿En qué departamento está Iquitos?","Loreto","Puno","Tumbes"],[1,"¿Cuál es la «Ciudad Blanca» del Perú?","Arequipa","Trujillo","Tacna"],[1,"¿Con qué país limita el Perú por el sur?","Chile","Ecuador","Brasil"],[1,"¿Con qué país limita el Perú por el norte?","Ecuador","Chile","Bolivia"],[1,"¿Cuál es la capital de Junín?","Huancayo","Tarma","Jauja"],[1,"¿Cuál es la capital de Lambayeque?","Chiclayo","Piura","Trujillo"],[1,"¿En qué departamento está el oasis de Huacachina?","Ica","Piura","Tacna"],[1,"¿En qué departamento está el desierto de Ocucaje?","Ica","Puno","Lima"],[1,"¿Cómo se llama el mar peruano?","Mar de Grau","Mar Rojo","Mar Negro"],
+[2,"¿Cuál es la montaña más alta del Perú?","Huascarán","Misti","Ausangate"],[2,"¿Cuál es el departamento más grande del Perú?","Loreto","Cusco","Lima"],[2,"¿Cuántos departamentos tiene el Perú?","24","20","30"],[2,"¿Qué corriente fría influye en el mar peruano?","Corriente de Humboldt","Corriente del Golfo","Corriente de Brasil"],[2,"¿Cuál es la capital de La Libertad?","Trujillo","Chiclayo","Piura"],[2,"¿Dónde está el Cañón del Colca?","Arequipa","Tumbes","Loreto"],[2,"¿Cuál es el departamento más pequeño del Perú?","Tumbes","Lima","Ica"],[2,"¿Cuál es la capital de San Martín?","Moyobamba","Tarapoto","Iquitos"],[2,"¿Cuál es la capital de Amazonas?","Chachapoyas","Iquitos","Jaén"],[2,"¿Cuál es la capital de Ucayali?","Pucallpa","Iquitos","Tarapoto"],[2,"¿Cuál es la capital de Madre de Dios?","Puerto Maldonado","Pucallpa","Cusco"],[2,"¿Cuál es la capital de Áncash?","Huaraz","Chimbote","Trujillo"],[2,"¿Cuál es la capital de Apurímac?","Abancay","Andahuaylas","Cusco"],[2,"¿Cuál es el nevado más alto de Cusco?","Ausangate","Huascarán","Misti"],[2,"¿Qué volcán vigila la ciudad de Arequipa?","El Misti","El Huascarán","El Ausangate"]],
+ciencia:[[0,"¿Qué planeta habitamos?","La Tierra","Marte","Venus"],[0,"¿Qué necesitan las plantas para crecer?","Agua y luz","Solo sombra","Dulces"],[0,"¿Cuántos sentidos tenemos?","5","3","8"],[0,"¿Qué nos da luz y calor de día?","El Sol","La Luna","Una nube"],[0,"¿Qué debemos beber para estar sanos?","Agua","Gasolina","Aceite"],[0,"¿Cuántas estaciones tiene el año?","4","2","6"],[0,"¿Qué necesitamos respirar?","Aire","Arena","Humo"],[0,"¿Qué es el hielo?","Agua congelada","Arena","Vidrio"],
+[1,"¿Cuál es el planeta más grande?","Júpiter","Marte","La Tierra"],[1,"¿Qué órgano bombea la sangre?","El corazón","El pulmón","El estómago"],[1,"¿Cómo hacen su alimento las plantas?","Fotosíntesis","Digestión","Evaporación"],[1,"¿En qué estado está el hielo?","Sólido","Líquido","Gaseoso"],[1,"¿Cuántos planetas tiene el sistema solar?","8","9","7"],[1,"¿Qué planeta es el «planeta rojo»?","Marte","Venus","Júpiter"],[1,"¿Cuál de estos animales es un mamífero?","El murciélago","La lagartija","El pez"],[1,"¿Cómo se llama el satélite natural de la Tierra?","La Luna","El Sol","Marte"],[1,"¿Qué parte de la planta absorbe el agua?","La raíz","La hoja","La flor"],[1,"¿Qué le pasa al agua cuando hierve?","Se evapora","Se congela","Se vuelve piedra"],[1,"¿Qué órganos nos permiten respirar?","Los pulmones","Los riñones","Los ojos"],[1,"¿Qué nos ayuda a mover el cuerpo?","Los músculos","Las uñas","El cabello"],
+[2,"¿Cuántos huesos tiene un adulto?","206","106","300"],[2,"¿Cuál es el planeta más cercano al Sol?","Mercurio","Venus","Neptuno"],[2,"¿Qué gas respiramos para vivir?","Oxígeno","Helio","Carbono"],[2,"¿Qué estrella es el centro del sistema solar?","El Sol","La Luna","Sirio"],[2,"¿Qué gas absorben las plantas?","Dióxido de carbono","Oxígeno","Helio"],[2,"¿Cuál es el hueso más largo del cuerpo?","El fémur","El cráneo","La costilla"],[2,"¿Qué planeta tiene anillos famosos?","Saturno","Marte","Mercurio"],[2,"¿Cuál es el animal más grande del mundo?","La ballena azul","El elefante","El tiburón"],[2,"¿Cómo se llama la fuerza que nos mantiene en el suelo?","Gravedad","Magnetismo","Electricidad"],[2,"¿Cómo se llaman los animales que comen solo plantas?","Herbívoros","Carnívoros","Omnívoros"],[2,"¿Cómo se llaman los que comen plantas y carne?","Omnívoros","Herbívoros","Carnívoros"],[2,"¿Cuántas patas tiene un insecto?","6","8","4"],[2,"¿Cómo se llama el paso del agua líquida a vapor?","Evaporación","Congelación","Fusión"],[2,"¿Con qué unidad medimos la temperatura?","Grados Celsius","Metros","Kilos"]],
+lenguaje:[[0,"Lo contrario de «grande» es…","pequeño","alto","largo"],[0,"Lo contrario de «día» es…","noche","tarde","sol"],[0,"Lo contrario de «arriba» es…","abajo","lejos","tarde"],[0,"Lo contrario de «frío» es…","caliente","helado","fresco"],[0,"¿Cuántas sílabas tiene «mariposa»?","4","3","5"],[0,"¿Cuántas sílabas tiene «gato»?","2","1","3"],[0,"¿Cuál palabra rima con «casa»?","masa","pelo","luz"],[0,"¿Cuál palabra rima con «pato»?","gato","luna","mesa"],[0,"¿Cuál de estas letras es una vocal?","A","B","T"],
+[1,"El plural de «lápiz» es…","lápices","lápizes","lápiz"],[1,"¿Cuál palabra está bien escrita?","hospital","ospital","hospitall"],[1,"Sinónimo de «feliz»","contento","triste","enojado"],[1,"¿Cuántas sílabas tiene «computadora»?","5","4","6"],[1,"El femenino de «niño» es…","niña","niñito","niñón"],[1,"El singular de «flores» es…","flor","florero","floreces"],[1,"¿Cuál palabra es un verbo?","correr","mesa","azul"],[1,"¿Cuál palabra es un adjetivo?","bonito","saltar","casa"],[1,"Lo contrario de «alegre» es…","triste","contento","feliz"],[1,"¿Qué signo cierra una pregunta?","?",".","!"],[1,"¿Cuántas sílabas tiene «elefante»?","4","3","5"],
+[2,"El plural de «luz» es…","luces","luzes","luzs"],[2,"¿Cuál está bien escrita?","excelente","ecselente","exelente"],[2,"¿Cuál palabra es un sustantivo?","mesa","correr","rápido"],[2,"Sinónimo de «veloz»","rápido","lento","pesado"],[2,"¿Cuál palabra está bien escrita?","camión","camion","cámion"],[2,"¿Cuál palabra es aguda?","canción","mesa","árbol"],[2,"Sinónimo de «bonito»","hermoso","feo","pequeño"],[2,"¿Cuál palabra es un adverbio?","rápidamente","rápido","rapidez"],[2,"¿Cuál está bien escrita?","vaca","baca","bacca"],[2,"El aumentativo de «casa» es…","casona","casita","casilla"],[2,"El diminutivo de «perro» es…","perrito","perrazo","perrón"],[2,"El plural de «pez» es…","peces","pezes","pezs"],[2,"¿Cuál oración está bien escrita?","Los niños juegan","Los niño juegan","Los niños juega"]],
+colores:[[0,"¿De qué color es el pasto?","Verde","Azul","Rojo"],[0,"¿De qué color es el plátano maduro?","Amarillo","Azul","Negro"],[0,"¿De qué color es la leche?","Blanca","Verde","Negra"],[0,"¿De qué color es el cielo?","Azul","Café","Rosado"],[1,"Azul + amarillo = ?","Verde","Naranja","Morado"],[1,"Rojo + amarillo = ?","Naranja","Verde","Morado"],[1,"Rojo + blanco = ?","Rosado","Verde","Negro"],[2,"Rojo + azul = ?","Morado","Verde","Café"],[2,"¿Cuáles son los colores primarios?","Rojo, azul y amarillo","Verde, rosado y gris","Negro, blanco y café"],[2,"Blanco + negro = ?","Gris","Café","Azul"]],
+figuras:[[0,"¿Cuántos lados tiene un triángulo?","3","4","5"],[0,"¿Cuántos lados tiene un cuadrado?","4","3","6"],[0,"¿Qué figura es redonda como una pelota?","El círculo","El cuadrado","El triángulo"],[1,"¿Cuántos lados tiene un rectángulo?","4","3","5"],[1,"¿Cuántos lados tiene un pentágono?","5","6","4"],[1,"Una pizza redonda tiene forma de…","círculo","cuadrado","triángulo"],[2,"¿Cuántos lados tiene un hexágono?","6","5","8"],[2,"¿Cuántos lados tiene un octágono?","8","6","10"],[2,"¿Cómo se llama la figura con 4 lados iguales y 4 ángulos rectos?","Cuadrado","Triángulo","Círculo"]]};
+const nums=(r,s=1)=>{const o=new Set([r]);while(o.size<3){const x=r+(rnd(7)-3)*s;if(x>=0&&x<=9999)o.add(x)}return shuffle([...o]).map(String)};
+// Nuevas materias para ampliar la aventura educativa.
+BK.lectura=[
+[0,"¿Qué usamos para leer un cuento?","Un libro","Una cuchara","Un zapato"],[0,"¿Cuál de estas palabras rima con gato?","Pato","Mesa","Sol"],[0,"¿Con qué letra empieza «mariposa»?","M","P","S"],[0,"¿Cuál es una oración completa?","El perro corre.","Perro el","Corre perro el"],
+[1,"¿Cuál es el personaje principal de un cuento?","Quien protagoniza la historia","Quien imprime el libro","Quien vende comida"],[1,"¿Qué signo usamos al comenzar una pregunta?","¿","!","."],[1,"¿Cuál es un sinónimo de feliz?","Contento","Enojado","Cansado"],[1,"¿Qué palabra está escrita correctamente?","Biblioteca","Viblioteca","Bivlioteca"],
+[2,"¿Qué es una fábula?","Un relato que deja una enseñanza","Una lista de compras","Una noticia del clima"],[2,"¿Qué es el sujeto en una oración?","De quién se habla","La última letra","Un signo de puntuación"],[2,"¿Cuál es un antónimo de generoso?","Egoísta","Amable","Solidario"],[2,"¿Qué parte de un cuento presenta a los personajes?","El inicio","El desenlace","El título solamente"]];
+BK.ingles=[
+[0,"¿Cómo se dice «hola» en inglés?","Hello","Goodbye","Please"],[0,"¿Cómo se dice «gato» en inglés?","Cat","Dog","Bird"],[0,"¿Qué color significa «blue»?","Azul","Rojo","Verde"],[0,"¿Cómo se dice «uno» en inglés?","One","Two","Three"],
+[1,"¿Cómo se dice «buenos días»?","Good morning","Good night","Goodbye"],[1,"¿Qué significa «apple»?","Manzana","Naranja","Plátano"],[1,"Completa: I ___ happy.","am","are","is"],[1,"¿Cómo se dice «gracias»?","Thank you","Sorry","Good night"],
+[2,"¿Cuál es el plural de «child»?","Children","Childs","Childes"],[2,"Completa: She ___ a student.","is","are","am"],[2,"¿Qué significa «Where are you from?»?","¿De dónde eres?","¿Cuántos años tienes?","¿Cómo te llamas?"],[2,"¿Cuál es el pasado de «go»?","Went","Goed","Going"]];
+BK.ambiente=[
+[0,"¿Dónde debemos colocar la basura?","En un tacho","En el río","En la calle"],[0,"¿Qué necesita una planta para crecer?","Agua y luz","Plástico","Humo"],[0,"¿Qué debemos hacer al salir de una habitación?","Apagar la luz","Dejar todo encendido","Abrir el caño"],[0,"¿Cuál es un material que podemos reciclar?","Papel","Comida podrida","Humo"],
+[1,"¿Qué ayuda a ahorrar agua?","Cerrar el caño","Dejarlo abierto","Jugar con la manguera"],[1,"¿Qué debemos hacer con una botella de plástico limpia?","Llevarla al reciclaje","Tirarla al mar","Quemarla"],[1,"¿Por qué son importantes los árboles?","Dan oxígeno y refugio","Ensucian el aire","No sirven a los animales"],[1,"¿Qué energía viene del Sol?","Energía solar","Energía de basura","Energía de humo"],
+[2,"¿Qué significa biodiversidad?","Variedad de seres vivos","Cantidad de edificios","Un tipo de plástico"],[2,"¿Qué acción reduce la contaminación del aire?","Caminar o usar bicicleta","Quemar basura","Talar bosques"],[2,"¿Qué es reutilizar?","Volver a usar un objeto","Botarlo de inmediato","Comprar otro siempre"],[2,"¿Qué debemos proteger en los ecosistemas?","Plantas, animales y hábitats","Solo las carreteras","Únicamente los edificios"]];
+BK.emociones=[
+[0,"Si estás feliz, ¿qué puedes hacer?","Compartir tu alegría","Empujar a alguien","Romper algo"],[0,"Si un amigo está triste, ¿qué puedes hacer?","Escucharlo y acompañarlo","Burlarte","Ignorarlo siempre"],[0,"Cuando te enojas, ¿qué ayuda?","Respirar despacio","Gritar a todos","Golpear"],[0,"¿Está bien pedir ayuda cuando la necesitas?","Sí","No","Nunca"],
+[1,"¿Qué significa ser empático?","Intentar comprender cómo se siente otra persona","Reírse de los demás","No escuchar"],[1,"Si cometes un error, ¿qué puedes hacer?","Reconocerlo y aprender","Echar la culpa siempre","Rendirse"],[1,"¿Qué puedes decir si alguien te ayuda?","Gracias","Cállate","No importa"],[1,"¿Cómo expresas un desacuerdo con respeto?","Hablando con calma","Insultando","Gritando"],
+[2,"¿Qué es la autoestima?","Reconocer nuestro valor y capacidades","Creer que nunca aprendemos","Compararnos todo el tiempo"],[2,"¿Qué estrategia ayuda a calmar los nervios?","Respirar lento y contar","Aguantar sin hablar","Pelear"],[2,"¿Qué significa resolver un conflicto?","Buscar una solución respetuosa","Buscar venganza","Culpar a todos"],[2,"¿Qué demuestra escuchar activamente?","Prestar atención y respetar turnos","Interrumpir siempre","Mirar a otro lado"]];
+BK.seguridad=[
+[0,"Si te pierdes en un lugar público, ¿qué haces?","Buscas a un trabajador del lugar o policía","Te vas con cualquier persona","Sales corriendo a la calle"],[0,"Antes de cruzar la calle, ¿qué haces?","Miras a ambos lados y cruzas con un adulto","Corres sin mirar","Juegas en la pista"],[0,"¿Debes compartir tu contraseña con desconocidos?","No","Sí","Solo si la piden amablemente"],[0,"Si algo te asusta, ¿qué debes hacer?","Contárselo a un adulto de confianza","Guardarlo en secreto","Irte con un extraño"],
+[1,"¿Qué dato personal debes cuidar en internet?","Tu dirección","Tu color favorito","El nombre de una fruta"],[1,"Si recibes un mensaje extraño de alguien desconocido, ¿qué haces?","No respondes y avisas a un adulto","Envías tus datos","Aceptas encontrarte"],[1,"¿Dónde es más seguro jugar a la pelota?","En un parque o zona segura","En medio de la pista","En una escalera"],[1,"Si hay un objeto peligroso en el suelo, ¿qué haces?","No lo tocas y avisas a un adulto","Lo recoges para jugar","Lo escondes"],
+[2,"¿Qué es una contraseña segura?","Una clave larga y difícil de adivinar","Tu nombre completo","123456"],[2,"¿Qué haces ante una emergencia?","Pides ayuda a un adulto y sigues sus indicaciones","Te escondes sin avisar","Publicas una foto"],[2,"¿Qué debes hacer antes de descargar una aplicación?","Pedir permiso a un adulto","Aceptar todo sin leer","Dar tu ubicación a cualquiera"],[2,"¿Qué significa respetar los límites personales?","Cuidar tu espacio y el de los demás","Obligar a alguien a jugar","Tocar sin permiso"]];
+BK.arte=[
+[0,"¿Qué colores mezclamos para obtener verde?","Azul y amarillo","Rojo y negro","Blanco y naranja"],[0,"¿Qué usamos para dibujar?","Lápices de colores","Un tenedor","Una almohada"],[0,"¿Cuál de estos es un instrumento musical?","Tambor","Martillo","Plato"],[0,"¿Qué figura tiene tres lados?","Triángulo","Círculo","Cuadrado"],
+[1,"¿Qué colores se consideran primarios en pintura tradicional?","Rojo, amarillo y azul","Verde, naranja y morado","Negro, blanco y gris"],[1,"¿Qué instrumento tiene teclas blancas y negras?","Piano","Flauta","Tambor"],[1,"¿Qué es un collage?","Una composición con imágenes y materiales","Una canción sin letra","Un tipo de danza"],[1,"¿Qué elemento indica qué tan claro u oscuro es un color?","Valor","Volumen","Ritmo"],
+[2,"¿Qué es el ritmo en la música?","La organización de sonidos en el tiempo","El color de un instrumento","El tamaño del escenario"],[2,"¿Qué técnica utiliza pequeños puntos para crear imágenes?","Puntillismo","Origami","Modelado"],[2,"¿Qué es una escultura?","Una obra artística con volumen","Un dibujo de una sola línea","Una melodía"],[2,"¿Qué es la perspectiva en el dibujo?","Una forma de representar profundidad","Una mezcla de canciones","Un tipo de papel"]];
+
+BK.razonamiento=[
+[0,"¿Qué objeto no pertenece al grupo: manzana, pera, silla?","Silla","Manzana","Pera"],[0,"Si todos los días sale el sol por la mañana, ¿qué ocurre después de la noche?","Amanece","Anochece","Nieva"],[0,"¿Qué usamos cuando llueve para no mojarnos?","Paraguas","Lentes de sol"," abanico"],[0,"¿Cuál sigue: rojo, azul, rojo, azul, ...?","Rojo","Verde","Amarillo"],
+[1,"Si Ana es más alta que Luis y Luis más alto que José, ¿quién es el más alto?","Ana","Luis","José"],[1,"¿Qué número falta: 5, 10, 15, __?","20","18","25"],[1,"Un autobús tiene 8 pasajeros y bajan 3. ¿Cuántos quedan?","5","6","11"],[1,"¿Qué día viene dos días después del lunes?","Miércoles","Martes","Jueves"],
+[2,"Todos los mamíferos respiran aire. La ballena es mamífero. ¿Qué podemos concluir?","La ballena respira aire","La ballena es un pez","La ballena vive en árboles"],[2,"Si una caja tiene 4 filas de 5 lápices, ¿cuántos lápices hay?","20","9","15"],[2,"¿Qué número completa la secuencia: 2, 4, 8, 16, __?","32","24","18"],[2,"Si hoy es jueves, ¿qué día será dentro de 10 días?","Domingo","Sábado","Lunes"],
+[0,"¿Qué pesa más: un kilo de algodón o un kilo de arroz?","Pesan lo mismo","El algodón","El arroz"],[1,"En una carrera adelantas al segundo lugar. ¿En qué lugar quedas?","Segundo","Primero","Tercero"],[2,"Hay 3 cajas y cada una tiene 2 cajas pequeñas. ¿Cuántas cajas pequeñas hay?","6","5","9"]];
+EM.razonamiento="🧠";
+function bank(k){const key=`avs_seen_${k}_${d}`,seen=ld(key,[]),B=BK[k]||[],rest=B.filter(x=>!used.includes(x)&&!seen.includes(x[1])),ex=rest.filter(x=>x[0]===d),lo=rest.filter(x=>x[0]<=d);let P=ex.length&&rnd(10)<7?ex:lo;if(!P.length)P=rest;if(!P.length){sv(key,[]);return bank(k)}const x=P[rnd(P.length)];used.push(x);seen.push(x[1]);sv(key,seen);return{emoji:EM[k]||"📘",text:x[1],opts:shuffle(x.slice(2,5)),ok:x[2],hint:"Piénsalo con calma, ¡tú puedes!"}}
+const NM=["Ana","Luis","Rosa","Pedro","Sofía","Diego","Camila","Mateo"],IT=["caramelos","lápices","globos","juguetes","stickers"];
+const G={
+numeros(){const t=rnd(8),e=pick(["🍎","⭐","🐟","🎈","🍪","🐥"],1)[0],S=[3,5,8][d];
+ if(t==0||(t==6&&d==0&&rnd(2))){const c=[1+rnd(5),3+rnd(8),6+rnd(10)][d];return{emoji:e.repeat(c),text:"¿Cuántos hay?",opts:nums(c),ok:String(c),hint:"Cuéntalos uno por uno con tu dedito 👆"}}
+ if(t==1){const st=pick([[1],[1,2],[2,5,10]][d],1)[0],a=st*(1+rnd(4)),r=a+3*st;return{emoji:"🔢",text:`${a}, ${a+st}, ${a+2*st}, ?`,opts:nums(r,st),ok:String(r),hint:`Va de ${st} en ${st}`}}
+ if(t==2||t==3){const R=[9,50,200][d],x=1+rnd(R);let y=1+rnd(R);if(y==x)y=x+1;const mx=t==2;return{emoji:"⚖️",text:`¿Cuál número es ${mx?"mayor":"menor"}?`,opts:shuffle([x,y]).map(String),ok:String(mx?Math.max(x,y):Math.min(x,y)),hint:mx?"El mayor es el que tiene más":"El menor es el que tiene menos"}}
+ if(t==4){const a=[1+rnd(8),5+rnd(15),20+rnd(70)][d];return{emoji:"❓",text:`${a}, ?, ${a+2}`,opts:nums(a+1),ok:String(a+1),hint:"Va justo en medio"}}
+ if(t==5){const a=1+rnd(S),b=1+rnd(S);return{emoji:e.repeat(a)+" ➕ "+e.repeat(b),text:"¿Cuántos hay en total?",opts:nums(a+b),ok:String(a+b),hint:"Junta todos y cuéntalos"}}
+ if(t==6){const ev=2*(1+rnd(4+5*d)),o=new Set();while(o.size<2)o.add(2*rnd(4+5*d)+1);return{emoji:"🔢",text:"¿Cuál es un número par?",opts:shuffle([ev,...o]).map(String),ok:String(ev),hint:"Los pares terminan en 0, 2, 4, 6 u 8"}}
+ const a=2+rnd(S+2),b=1+rnd(a-1);return{emoji:e.repeat(a),text:`Hay ${a} y se van ${b}. ¿Cuántos quedan?`,opts:nums(a-b),ok:String(a-b),hint:"Quita los que se van y cuenta los que quedan"}},
+vocales(){const c=pick(things,1)[0],w=c[1];
+ if(d>0&&rnd(2)){const L=norm1(w[0]).toUpperCase(),o=new Set([L]);while(o.size<3)o.add("ABCDEFGHILMNOPRSTUV"[rnd(19)]);return{emoji:c[0],text:"¿Con qué letra empieza?",opts:shuffle([...o]),ok:L,hint:`Empieza como «${w.slice(0,2)}…»`}}
+ const V="aeiou",pos=[];[...w].forEach((ch,i)=>{if(V.includes(norm1(ch)))pos.push(i)});const i=pos[rnd(pos.length)],v=norm1(w[i]),o=new Set([v]);while(o.size<3)o.add(V[rnd(5)]);
+ return{emoji:c[0],text:[...w].map((ch,k)=>k==i?"_":ch).join(""),opts:shuffle([...o]),ok:v,hint:"Las vocales son a, e, i, o, u"}},
+formas(){const r=rnd(5);if(r==0)return bank("colores");if(r==1)return bank("figuras");
+ if(r==2){const t=pick(CO,3),c=t[0];return{emoji:`<span class="dot" style="background:${c[1]}"></span>`,text:"¿Qué color es?",opts:shuffle(t.map(x=>x[0])),ok:c[0],hint:"Mira bien el círculo"}}
+ const t=pick(SH.slice(0,d?6:4),3),c=t[0];return{emoji:c[0],text:"¿Qué forma es?",opts:shuffle(t.map(x=>x[1])),ok:c[1],hint:"Fíjate en sus lados"}},
+suma(){const M=[20,99,999][d],t=rnd(8),sp=[1,5,20][d];let a=1+rnd(M),b=1+rnd(M);const N=pick(NM,1)[0],I=pick(IT,1)[0];
+ if(t<2){if(!t&&b>a)[a,b]=[b,a];const r=t?a+b:a-b;return{emoji:"🧮",text:`${a} ${t?"+":"−"} ${b} = ?`,opts:nums(r,sp),ok:String(r),hint:t?"Suma primero las unidades, luego las decenas":"Resta empezando por las unidades"}}
+ if(t==2){const r=a+b;return{emoji:"❓",text:`${a} + ? = ${r}`,opts:nums(b,sp),ok:String(b),hint:`Piensa: ${r} − ${a} = ?`}}
+ if(t==3){if(a==b)b=a+1;return{emoji:"⚖️",text:`¿Qué signo va?   ${a}  ○  ${b}`,opts:shuffle([">","<","="]),ok:a>b?">":"<",hint:"El pico se abre hacia el número mayor"}}
+ if(t==4){const h=Math.max(1,Math.floor(a/2));return rnd(2)?{emoji:"✌️",text:`¿Cuál es el doble de ${h}?`,opts:nums(2*h,sp),ok:String(2*h),hint:"Doble = sumar el número dos veces"}:{emoji:"✂️",text:`¿Cuál es la mitad de ${2*h}?`,opts:nums(h,sp),ok:String(h),hint:"Mitad = repartir en 2 partes iguales"}}
+ if(t==5){if(d==0){return rnd(2)?{emoji:"👉",text:`¿Qué número viene después de ${a}?`,opts:nums(a+1),ok:String(a+1),hint:"Cuenta uno más"}:{emoji:"👈",text:`¿Qué número viene antes de ${a+1}?`,opts:nums(a),ok:String(a),hint:"Cuenta uno menos"}}
+  const n=11+rnd(d==1?88:988),u=d==1?10:100,r=Math.round(n/u)*u;return{emoji:"🎯",text:`Redondea ${n} a la ${d==1?"decena":"centena"} más cercana`,opts:nums(r,u),ok:String(r),hint:`Mira si está más cerca de ${r-u<0?0:r-u} o de ${r+u}`}}
+ if(t==6){const r=a+b;return{emoji:"📖",text:`${N} tiene ${a} ${I} y recibe ${b} más. ¿Cuántos tiene ahora?`,opts:nums(r,sp),ok:String(r),hint:"«Recibe más» → suma"}}
+ if(a<=b)a=b+1+rnd(M);return{emoji:"📖",text:`${N} tenía ${a} ${I} y regaló ${b}. ¿Cuántos le quedan?`,opts:nums(a-b,sp),ok:String(a-b),hint:"«Regaló» → resta"}},
+multdiv(){const T=[[2,3,5,10],[2,3,4,5,6,7,8,9,10],[6,7,8,9,11,12]][d],b=pick(T,1)[0],q=1+rnd(d==2?12:10),a=b*q,t=rnd(8),N=pick(NM,1)[0],I=pick(IT,1)[0];
+ if(t<2)return{emoji:"➗",text:`${a} ÷ ${b} = ?`,opts:nums(q),ok:String(q),hint:`Piensa: ${b} × ? = ${a}`};
+ if(t<4)return{emoji:"✖️",text:`${b} × ${q} = ?`,opts:nums(a,b),ok:String(a),hint:`Suma ${b} un total de ${q} veces`};
+ if(t==4)return{emoji:"❓",text:`? × ${b} = ${a}`,opts:nums(q),ok:String(q),hint:`Piensa en la tabla del ${b}`};
+ if(t==5)return{emoji:"📖",text:`Hay ${q} bolsas con ${b} ${I} cada una. ¿Cuántos hay en total?`,opts:nums(a,b),ok:String(a),hint:"Bolsas × cantidad de cada bolsa"};
+ if(t==6){if(d==2&&b>2&&rnd(2)){const r=1+rnd(b-1);return{emoji:"➗",text:`¿Cuál es el residuo de ${a+r} ÷ ${b}?`,opts:nums(r),ok:String(r),hint:`Sobra lo que no alcanza a completar otro grupo de ${b}`}}
+  return{emoji:"📖",text:`${N} reparte ${a} ${I} en partes iguales entre ${b} amigos. ¿Cuántos recibe cada uno?`,opts:nums(q),ok:String(q),hint:"Repartir en partes iguales → dividir"}}
+ const f=d?pick([2,3,4],1)[0]:2,k=1+rnd(10);return{emoji:"🍕",text:`¿Cuánto es 1/${f} de ${f*k}?`,opts:nums(k),ok:String(k),hint:`Divide ${f*k} entre ${f}`}}};
+Object.keys(BK).forEach(k=>{if(!G[k])G[k]=()=>bank(k)});
+const MESES=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Setiembre","Octubre","Noviembre","Diciembre"];
+const ORD={
+dias:["Toca los días de la semana en orden (lunes primero)",["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"].map((x,i)=>[x,i+1])],
+meses:["Toca los meses del año en orden",MESES.map((x,i)=>[x,i+1])],
+planetas:["Toca los planetas del más cercano al más lejano del Sol",["Mercurio","Venus","Tierra","Marte","Júpiter","Saturno","Urano","Neptuno"].map((x,i)=>[x,i+1])],
+hist:["Toca los hechos del Perú del más antiguo al más reciente",[["🏺 Caral",-3000],["🗿 Chavín",-900],["🏔️ Imperio inca",1438],["⚔️ Capturan a Atahualpa",1532],["🏙️ Se funda Lima",1535],["✊ Rebelión de Túpac Amaru II",1780],["🇵🇪 Independencia",1821],["🏛️ Batalla de Ayacucho",1824],["🚢 Combate de Angamos",1879],["🛡️ Defensa de Arica",1880]]]};
+function makeOrd(){const ini=lvl()=="ini";let key=null,cnt=5,it,dir=1,txt;
+ if(ini){if(d==1&&rnd(2))key="dias";if(d==2&&rnd(2))key=pick(["dias","meses"],1)[0];cnt=4}
+ else{if(d==0&&rnd(2))key=pick(["dias","meses"],1)[0];if(d==1)key=pick([null,"planetas","hist"],1)[0];if(d==2)key=pick(["hist","planetas","meses"],1)[0];if(key=="hist"&&d==1)cnt=4}
+ if(key){it=pick(ORD[key][1],cnt).map(x=>({t:x[0],v:x[1]}));txt=ORD[key][0]}
+ else{const mx=ini?[5,10,20][d]:[50,500,999][d],c=ini?[4,5,6][d]:5,s=new Set();while(s.size<c)s.add(1+rnd(mx));it=[...s].map(x=>({t:String(x),v:x}));dir=!ini&&d==1?-1:1;txt=dir>0?"Toca los números de menor a mayor":"Toca los números de mayor a menor"}
+ return{ord:1,items:shuffle(it),sorted:[...it].sort((a,b)=>(a.v-b.v)*dir),nx:0,text:txt,miss:0,hint:"Busca el que va primero"}}
+
+
+/* Banco ampliado: preguntas nuevas, con enunciados distintos y datos para aprender. */
+const EXTRA={
+animales:[
+[0,"¿Qué animal doméstico suele cuidar la casa y ladrar?","El perro","El gato","El pez"],
+[1,"¿Qué animal cambia de oruga a mariposa?","La mariposa","La gallina","El caballo"],
+[2,"¿Qué grupo de animales alimenta a sus crías con leche?","Los mamíferos","Los reptiles","Los insectos"]],
+cuerpo:[
+[0,"¿Qué parte del cuerpo usamos para abrazar?","Los brazos","Las rodillas","Las orejas"],
+[1,"¿Qué hábito ayuda a prevenir enfermedades?","Lavarse las manos","No bañarse","Compartir el cepillo dental"],
+[2,"¿Qué sistema transporta la sangre por el cuerpo?","Sistema circulatorio","Sistema solar","Sistema de raíces"]],
+peru:[
+[0,"¿Qué bebida tradicional se prepara con maíz morado?","Chicha morada","Limonada","Emoliente de café"],
+[1,"¿Qué sitio arqueológico de Ica es famoso por sus geoglifos?","Líneas de Nazca","Sacsayhuamán","Chan Chan"],
+[2,"¿Qué civilización construyó grandes terrazas agrícolas en los Andes?","La cultura inca","La cultura romana","La cultura egipcia"]],
+geo:[
+[0,"¿Qué instrumento representa la Tierra en forma reducida?","El globo terráqueo","El termómetro","La regla"],
+[1,"¿Qué parte de un mapa explica sus símbolos?","La leyenda","El título de un cuento","El calendario"],
+[2,"¿Qué fenómeno ocurre cuando la lluvia desgasta el suelo?","Erosión","Fotosíntesis","Germinación"]],
+ciencia:[
+[0,"¿Qué estado del agua podemos beber normalmente?","Líquido","Sólido","Vapor"],
+[1,"¿Qué fuente natural nos proporciona energía y luz durante el día?","El Sol","La Luna","Una roca"],
+[2,"¿Qué instrumento sirve para medir la temperatura?","Termómetro","Microscopio","Brújula"]],
+lenguaje:[
+[0,"¿Qué palabra nombra una acción?","Saltar","Amarillo","Ventana"],
+[1,"¿Qué signo usamos para expresar sorpresa?","¡!","¿?",";"],
+[2,"En «La niña estudia», ¿cuál es el verbo?","Estudia","Niña","La"]],
+colores:[
+[0,"¿De qué color suele ser una zanahoria?","Naranja","Morada","Azul"],
+[1,"¿Qué color se obtiene al mezclar rojo y azul?","Morado","Verde","Amarillo"],
+[2,"¿Qué pareja está formada por colores cálidos?","Rojo y naranja","Azul y celeste","Verde y azul"]],
+figuras:[
+[0,"¿Qué figura tiene una línea curva cerrada?","Círculo","Triángulo","Rectángulo"],
+[1,"¿Cuántos vértices tiene un pentágono?","5","4","6"],
+[2,"¿Cómo se llama un polígono de seis lados?","Hexágono","Heptágono","Octágono"]],
+lectura:[
+[0,"¿Qué debemos hacer para comprender una historia?","Leer con atención","Mirar solo la portada","Saltar todas las páginas"],
+[1,"¿Qué parte de un relato presenta el problema?","El nudo","La portada","El índice"],
+[2,"¿Qué información suele aparecer en una noticia?","Un hecho ocurrido","Una receta de pintura","Una lista de juguetes"]],
+ingles:[
+[0,"¿Cómo se dice «perro» en inglés?","Dog","Cat","Bird"],
+[1,"¿Qué significa «book»?","Libro","Mesa","Puerta"],
+[2,"Completa: They ___ friends.","are","is","am"]],
+ambiente:[
+[0,"¿Qué debemos hacer para cuidar una playa?","Recoger y separar los residuos","Dejar bolsas en la arena","Arrojar basura al agua"],
+[1,"¿Qué residuo puede convertirse en compost?","Cáscaras de frutas","Vidrio roto","Pilas usadas"],
+[2,"¿Qué es un ecosistema?","Seres vivos y el lugar donde interactúan","Solo una especie de animal","Un conjunto de edificios"]],
+emociones:[
+[0,"¿Qué puedes hacer si te sientes preocupado?","Hablar con alguien de confianza","Insultar a un compañero","Ocultar siempre lo que sientes"],
+[1,"¿Qué actitud ayuda a trabajar en equipo?","Colaborar y escuchar","Imponer todas las ideas","No compartir materiales"],
+[2,"¿Qué significa reconocer una emoción?","Identificar lo que sentimos","Negar cualquier sentimiento","Adivinar lo que otros piensan"]],
+seguridad:[
+[0,"¿Qué debes usar al viajar en automóvil?","Cinturón de seguridad","Una almohada en la cara","Audífonos fuertes"],
+[1,"Si encuentras una medicina desconocida, ¿qué haces?","No la tomas y avisas a un adulto","La pruebas","La compartes"],
+[2,"¿Cómo proteges tu cuenta en línea?","Usas una clave segura y privada","Publicas la contraseña","Usas siempre 1234"]],
+arte:[
+[0,"¿Qué material sirve para modelar figuras?","Plastilina","Agua para beber","Un cuaderno cerrado"],
+[1,"¿Qué danza se expresa mediante movimientos al ritmo de música?","Danza","Lectura silenciosa","Cálculo mental"],
+[2,"¿Qué es una melodía?","Una sucesión de sonidos musicales","Una figura geométrica","Un tipo de pincel"]],
+numeros:[
+[0,"¿Cuántas unidades forman una decena?","10","5","20"],
+[1,"¿Qué número está entre 39 y 41?","40","38","42"],
+[2,"¿Qué valor tiene el 5 en 352?","50","5","500"]],
+suma:[
+[0,"Tienes 4 globos y te dan 3. ¿Cuántos tienes?","7","6","8"],
+[1,"¿Qué operación usamos para saber cuánto falta?","Resta","Multiplicación","Potenciación"],
+[2,"¿Cuánto es 125 + 75?","200","190","210"]],
+multdiv:[
+[0,"Hay 3 grupos de 2 estrellas. ¿Cuántas estrellas son?","6","5","8"],
+[1,"¿Cuánto es 36 dividido entre 6?","6","5","7"],
+[2,"Si 8 cajas tienen 4 lápices cada una, ¿cuántos lápices hay?","32","24","12"]]
+};
+Object.keys(EXTRA).forEach(k=>{if(BK[k])BK[k].push(...EXTRA[k]);});
+
+/* ---------- pequeñas lecciones para aprender después de responder ---------- */
+const INFO={
+ animales:["Los animales vertebrados tienen columna vertebral. Los mamíferos alimentan a sus crías con leche.","Los peces respiran mediante branquias y viven en el agua.","Las aves tienen plumas, pico y ponen huevos.","Los insectos tienen seis patas. Las mariposas y las abejas son insectos.","Los anfibios, como las ranas, pueden vivir en el agua y en la tierra.","Los reptiles, como las tortugas y serpientes, tienen escamas o placas.","Cada animal necesita alimento, agua y un lugar adecuado para vivir.","Debemos respetar a los animales y cuidar sus hábitats."],
+ cuerpo:["Los ojos nos ayudan a ver; los oídos nos permiten escuchar sonidos.","El corazón bombea sangre por todo el cuerpo.","Los pulmones nos ayudan a respirar y obtener oxígeno.","El cerebro coordina nuestros movimientos, pensamientos y recuerdos.","Los huesos sostienen el cuerpo y protegen órganos importantes.","Lavarse las manos con agua y jabón ayuda a eliminar microbios.","Dormir bien, comer variado y jugar ayudan a cuidar la salud.","El agua mantiene nuestro cuerpo hidratado; es importante beber durante el día."],
+ peru:["El Perú tiene una gran diversidad de culturas, lenguas, paisajes y tradiciones.","La independencia del Perú fue proclamada el 28 de julio de 1821.","Cusco fue la capital del Imperio inca, conocido como Tawantinsuyo.","Machu Picchu fue una importante construcción del periodo inca.","Los quipus eran conjuntos de cuerdas y nudos usados para registrar información.","La cultura Nazca es conocida por sus enormes figuras trazadas en el desierto.","Caral es uno de los centros de civilización más antiguos de América.","La historia estudia cómo vivían las personas y cómo cambiaron las sociedades."],
+ geo:["El Perú tiene costa, sierra y selva, tres regiones con paisajes y climas diferentes.","El océano Pacífico se encuentra al oeste del territorio peruano.","La cordillera de los Andes atraviesa gran parte del país.","Los ríos llevan agua desde zonas altas hacia valles y otras regiones.","Un mapa representa lugares y permite ubicar ciudades, ríos y montañas.","El clima influye en la ropa, los cultivos y las actividades de las personas.","La Amazonía alberga una enorme variedad de plantas y animales.","Cuidar el agua y los suelos ayuda a proteger nuestros paisajes."],
+ ciencia:["La ciencia observa, pregunta y realiza pruebas para comprender el mundo.","Las plantas necesitan agua, luz y aire para crecer.","La materia puede presentarse como sólido, líquido o gas.","La Tierra gira sobre sí misma; ese movimiento produce el día y la noche.","La energía permite que ocurran cambios y que funcionen muchos aparatos.","Los imanes atraen algunos metales, como el hierro.","El agua cambia de estado: puede congelarse, derretirse y evaporarse.","Una buena investigación compara resultados y registra observaciones."],
+ lenguaje:["Los sustantivos nombran personas, animales, lugares, objetos o ideas.","Los verbos expresan acciones o estados, como correr, leer y estar.","Los adjetivos describen cómo es una persona, animal u objeto.","Una oración comunica una idea y normalmente tiene sentido completo.","El punto se usa para cerrar una oración o un texto.","Leer con atención ayuda a comprender ideas y aprender palabras nuevas.","Un cuento suele tener personajes, un lugar y una secuencia de hechos.","Antes de entregar un texto, revisa la ortografía y la puntuación."],
+ lectura:["Al leer un cuento, identifica quiénes son los personajes y dónde ocurre.","El inicio presenta a los personajes y la situación.","El nudo cuenta el problema o los acontecimientos principales.","El desenlace muestra cómo termina la historia.","Una idea principal resume lo más importante de un texto.","Puedes descubrir el significado de una palabra leyendo las frases que la rodean.","Después de leer, cuenta con tus propias palabras qué sucedió.","Los libros despiertan la imaginación y nos permiten conocer otros mundos."],
+ ingles:["Hello significa hola y goodbye significa adiós.","Apple significa manzana; banana significa plátano.","Red significa rojo, blue significa azul y green significa verde.","One, two, three significan uno, dos y tres.","Cat significa gato y dog significa perro.","Good morning se usa para saludar por la mañana.","Thank you significa gracias. Es una expresión amable.","Practicar un poco cada día ayuda a recordar palabras en inglés."],
+ ambiente:["Reducir, reutilizar y reciclar ayuda a producir menos basura.","Separar papel, plástico, vidrio y residuos orgánicos facilita el reciclaje.","Cerrar el caño mientras te cepillas los dientes ahorra agua.","Las plantas absorben dióxido de carbono y liberan oxígeno durante la fotosíntesis.","No arrojar basura a ríos y playas protege a los animales.","Apagar las luces que no usamos permite ahorrar energía.","Los árboles dan sombra, ofrecen alimento y sirven de hogar a muchas especies.","Caminar, compartir transporte y cuidar la energía ayudan al ambiente."],
+ emociones:["Todas las emociones son válidas; podemos aprender a expresarlas con respeto.","Respirar lentamente puede ayudarnos a calmarnos cuando sentimos enojo.","La empatía consiste en intentar comprender cómo se siente otra persona.","Pedir disculpas cuando nos equivocamos ayuda a reparar la confianza.","Compartir y esperar turnos hace que jugar sea más agradable.","Si algo te preocupa, puedes hablar con un adulto de confianza.","Ser valiente también significa pedir ayuda cuando la necesitamos.","Escuchar sin interrumpir demuestra respeto por los demás."],
+ seguridad:["Nunca compartas tu contraseña con desconocidos.","En internet, no envíes tu dirección, teléfono ni datos personales a personas desconocidas.","Si una persona desconocida te hace sentir incómodo, aléjate y cuéntaselo a un adulto de confianza.","Cruza la calle por el paso peatonal y mira a ambos lados.","En bicicleta usa casco y respeta las señales de tránsito.","No juegues con enchufes, cables ni aparatos eléctricos.","Antes de descargar juegos o aplicaciones, pide permiso a un adulto.","En una emergencia, busca a un adulto responsable y sigue sus indicaciones."],
+ arte:["Los colores primarios tradicionales en pintura son rojo, amarillo y azul.","Al mezclar azul y amarillo se obtiene verde.","El ritmo organiza los sonidos y silencios en la música.","El piano produce sonidos al presionar sus teclas.","Un collage combina imágenes, papeles y otros materiales.","La escultura es una obra artística que tiene volumen.","La perspectiva permite representar profundidad en un dibujo.","Dibujar, cantar y bailar son formas de expresar ideas y emociones."],
+ numeros:["Los números sirven para contar, ordenar y comparar cantidades.","Una decena equivale a diez unidades.","Los números pares terminan en 0, 2, 4, 6 u 8.","Una secuencia numérica sigue una regla que podemos descubrir.","El número mayor representa una cantidad más grande.","El número menor representa una cantidad más pequeña.","Contar despacio y en orden ayuda a no saltarse objetos.","Podemos comprobar una resta sumando el resultado y lo que quitamos."],
+ suma:["Sumar significa juntar cantidades para encontrar el total.","Restar significa quitar una cantidad o hallar la diferencia.","Puedes sumar primero las unidades y después las decenas.","La suma y la resta son operaciones relacionadas.","Una forma de comprobar una suma es cambiar el orden de los sumandos.","Multiplicar es sumar varias veces una misma cantidad.","Dividir es repartir una cantidad en grupos iguales.","Dibujar grupos o usar objetos puede facilitar los cálculos."],
+ multdiv:["Multiplicar es una forma rápida de sumar grupos iguales.","En 3 × 4 hay tres grupos de cuatro, que suman doce.","Dividir consiste en repartir en partes iguales.","La multiplicación y la división son operaciones inversas.","Las tablas ayudan a calcular con mayor rapidez.","Si repartes 12 objetos entre 3 personas, cada una recibe 4.","El resultado de una división se llama cociente.","Puedes comprobar una división multiplicando el cociente por el divisor."],
+ colores:["Los colores pueden transmitir sensaciones y ayudar a reconocer objetos.","Rojo, amarillo y azul son colores primarios en la pintura tradicional.","Al mezclar amarillo y azul obtenemos verde.","Al mezclar rojo y amarillo obtenemos naranja.","El blanco aclara un color y el negro puede oscurecerlo.","El círculo, el triángulo y el cuadrado son formas geométricas.","Un triángulo tiene tres lados y un cuadrado tiene cuatro lados iguales.","Observar formas y colores mejora nuestra atención."],
+ figuras:["Un círculo es una figura redonda y no tiene lados rectos.","Un triángulo tiene tres lados y tres vértices.","Un cuadrado tiene cuatro lados iguales.","Un rectángulo tiene cuatro ángulos rectos.","Una estrella puede tener varias puntas.","Un rombo tiene cuatro lados iguales.","Las figuras geométricas aparecen en edificios, señales y objetos cotidianos.","Clasificar figuras por sus lados y esquinas ayuda a reconocerlas."]
+};
+function learningText(){const a=INFO[mode];return a?a[(n-1)%a.length]:"¡Aprendiste algo nuevo! Observa, piensa y explica con tus propias palabras cómo llegaste a la respuesta."}
+
+/* ---------- pantallas ---------- */
+const MODES={
+ini:[["numeros","🔢","Números","var(--a)"],["vocales","🅰️","Vocales y letras","var(--d)"],["formas","🔷","Formas y colores","#0984e3"],["animales","🐘","Animales","#16a085"],["cuerpo","🧍","Mi cuerpo","#e84393"],["ordenar","🔀","Ordenar","#e17055"],["memoria","🧩","Memoria","#10ac84"],["sopa","🔤","Sopa de letras","#e67e22"],["lectura","📚","Cuentos y lectura","#8e44ad"],["ingles","🇬🇧","Inglés divertido","#2980b9"],["ambiente","🌱","Cuidemos el planeta","#16a085"],["emociones","💗","Emociones y valores","#e84393"],["seguridad","🛡️","Seguridad","#34495e"],["arte","🎨","Arte y música","#e67e22"],["razonamiento","🧠","Retos de razonamiento","#6c5ce7"]],
+pri:[["suma","➕","Sumas y restas","var(--a)"],["multdiv","➗","Multiplicar y dividir","#e17055"],["peru","🇵🇪","Historia del Perú","#c0392b"],["geo","🗺️","Geografía del Perú","#16a085"],["ciencia","🔬","Ciencias","#2980b9"],["lenguaje","📖","Comunicación","var(--d)"],["ordenar","🔀","Ordenar","#e17055"],["memoria","🧩","Memoria","#10ac84"],["sopa","🔤","Sopa de letras","#e67e22"],["lectura","📚","Cuentos y lectura","#8e44ad"],["ingles","🇬🇧","Inglés divertido","#2980b9"],["ambiente","🌱","Cuidemos el planeta","#16a085"],["emociones","💗","Emociones y valores","#e84393"],["seguridad","🛡️","Seguridad","#34495e"],["arte","🎨","Arte y música","#e67e22"],["razonamiento","🧠","Retos de razonamiento","#6c5ce7"]]};
+const hdr=(b,k)=>`<div class="top"><button class="small" onclick="menu()">🏠</button><span>${U.name} ${DC[d]}</span><span id="st" ${k?'data-k="m"':""}>${k||""}</span></div>${k?"":`<div class="bar"><i style="width:${(n-1)/TOTAL*100}%"></i></div>`}<div class="tw"><div class="tch" id="tch">${TE[U.t]}</div><div class="bubble" id="bub">${b}</div></div>`;
+function welcome(){
+ show(`<h1>🌟 Aventura del Saber 🌟</h1><div class="q">${fileWarn}<div class="qt">👋 ¡Bienvenido!</div><div class="sub">Escribe tu apodo (no uses tu nombre completo).</div><input id="regName" maxlength="20" placeholder="Tu apodo" autocomplete="off"><div class="qt" style="margin-top:14px">¿En qué grado estás?</div><select id="regGrade" style="font:inherit;font-size:1.2rem;padding:10px;border-radius:12px;width:100%"><optgroup label="Inicial 🧸"><option value="i3">Inicial · 3 años</option><option value="i4">Inicial · 4 años</option><option value="i5">Inicial · 5 años</option></optgroup><optgroup label="Primaria 🎒"><option value="1">1.º de primaria</option><option value="2">2.º de primaria</option><option value="3">3.º de primaria</option><option value="4">4.º de primaria</option><option value="5">5.º de primaria</option><option value="6">6.º de primaria</option></optgroup></select><div class="fb" id="fb"></div><button class="mbtn" style="background:var(--ok);width:100%;margin-top:12px" onclick="registerUser()">🚀 ¡Empezar a jugar!</button></div>`)}
+const registerScreen=welcome;
+const gLabel=g=>Number(g)===0?'Inicial':(g?g+'.º':'?');
+const fileWarn=location.protocol==='file:'?'<div class="fb">⚠️ Abre la app desde su dirección web (Vercel) o con un servidor local. Con doble clic al archivo la conexión a Firebase no funciona.</div>':'';
+function errMsg(e){const c=(e&&e.code)||'',m=(e&&e.message)||'';
+ if(['auth/invalid-credential','auth/wrong-password','auth/user-not-found','auth/invalid-login-credentials'].includes(c))return 'Usuario o contraseña incorrectos.';
+ if(c==='auth/email-already-in-use')return 'Ese usuario ya existe. Elige otro.';
+ if(c==='auth/too-many-requests')return 'Demasiados intentos. Espera un momento e inténtalo de nuevo.';
+ if(c==='auth/operation-not-allowed'||c==='auth/admin-restricted-operation')return 'Firebase rechazó el acceso anónimo. Abre la app con http://localhost:3000 (no con doble clic) y revisa Authentication > Método de acceso > Anónimo. ['+c+']';
+ if(c==='permission-denied')return 'Permiso denegado por las reglas de Firestore. Publica el archivo firestore.rules.';
+ if(c==='auth/network-request-failed'||c==='unavailable'||/offline/i.test(m))return 'No hay conexión con el servidor. Revisa tu internet (y que la base Firestore esté creada) e inténtalo otra vez.';
+ return (m||'Ocurrió un error. Inténtalo de nuevo.')+(c?' ['+c+']':'')}
+// El perfil (y los puntos) SIEMPRE se leen del servidor; nunca de localStorage.
+async function loadProfile(user){
+ const snap=await db.collection('users').doc(user.uid).get();
+ if(!snap.exists){const e=new Error('sin perfil');e.code='noprofile';throw e}
+ U={...snap.data(),uid:user.uid};best=ld('avs_b_'+U.uid,{})}
+async function registerUser(){if(authBusy)return;
+ const name=$('#regName').value.replace(/[<>&"'`]/g,'').replace(/\s+/g,' ').trim(),gv=$('#regGrade').value,ini=gv[0]==='i',grade=ini?0:Number(gv),age=ini?Number(gv.slice(1)):grade+5;
+ if(name.length<2){$('#fb').textContent='Escribe un apodo de al menos 2 letras.';return}
+ authBusy=true;$('#fb').textContent='Entrando…';
+ try{
+  // Cuenta anónima: no hay correo ni contraseña; los puntos quedan ligados a este dispositivo.
+  let user=auth.currentUser;if(!user)user=(await auth.signInAnonymously()).user;
+  await db.collection('users').doc(user.uid).set({username:name,name:name,grade:grade,age:age,t:0,points:0,createdAt:FS.serverTimestamp(),updatedAt:FS.serverTimestamp()});
+  await loadProfile(user);music();menu()
+ }catch(e){const f=$('#fb');if(f)f.textContent=errMsg(e)}finally{authBusy=false}}
+// Los puntos solo se pueden sumar de 10 en 10 (las reglas de Firestore lo exigen); no se pueden escribir ni editar.
+let ptsChain=Promise.resolve(),lastPt=0;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function addPoints(){if(!U||!U.uid)return;ptsChain=ptsChain.then(async()=>{
+ for(let t=0;t<3;t++){
+  const w=lastPt+3600-Date.now();if(w>0)await wait(w);
+  try{await db.collection('users').doc(U.uid).update({points:FS.increment(10),updatedAt:FS.serverTimestamp()});lastPt=Date.now();U.points=(U.points||0)+10;const p=$('#pts');if(p)p.textContent=U.points;return}
+  catch(e){lastPt=Date.now();if(e.code!=='permission-denied'){console.warn('No se pudo guardar el puntaje:',e);return}}}})}
+async function showRanking(gradeOnly=false){show(`<h1>🏆 Ranking</h1><div class="q"><div class="qt">${gradeOnly?'Ranking de '+(Number(U.grade)===0?'Inicial':U.grade+'.º grado'):'Ranking general'}</div><div id="rankRows">Cargando posiciones…</div><button class="small" style="margin-top:12px" onclick="showRanking(false)">🌎 General</button><button class="small" style="margin-top:12px" onclick="showRanking(true)">🎒 Mi grado</button><button class="small" style="margin-top:12px;background:#888" onclick="menu()">Volver al menú</button></div>`);try{let q=db.collection('users');const snap=await q.orderBy('points','desc').limit(100).get();const ranked=snap.docs.map(doc=>doc.data()).filter(x=>!gradeOnly||Number(x.grade)===Number(U.grade)).slice(0,20);const rows=ranked.map((x,i)=>{return `<div style="display:flex;justify-content:space-between;gap:8px;padding:10px;border-bottom:1px solid #ddd;text-align:left"><b>${i+1}. ${String(x.username||'Jugador').replace(/[<>&"']/g,'')}</b><span>${Number(x.grade)===0?'🧸':'🎒'} ${gLabel(x.grade)} · ⭐ ${x.points||0}</span></div>`}).join('');const el=$('#rankRows');if(el)el.innerHTML=rows||'Todavía no hay puntuaciones. ¡Sé el primero!'}catch(e){const el=$('#rankRows');if(el)el.textContent='No se pudo cargar el ranking. Revisa las reglas de Firestore.'}}
+function logoutUser(){if(!confirm('¿Cambiar de jugador? Tus puntos actuales se quedan en el ranking, pero no podrás volver a este jugador en este dispositivo.'))return;auth.signOut().then(()=>{U=null;best={};welcome()})}
+const setAge=a=>{tmp.age=a;document.querySelectorAll(".age").forEach(b=>b.classList.toggle("sel",+b.textContent===a))};
+const setTe=i=>{tmp.t=i;document.querySelectorAll(".pk").forEach((b,k)=>b.classList.toggle("sel",k===i))};
+function begin(){const nm=$("#nm").value.replace(/[<>&"'`]/g,"").trim();if(!nm||!tmp.age){$("#fb").textContent="Escribe tu nombre y elige tu edad 😊";return}
+ U={name:nm,age:tmp.age,t:tmp.t,grade:Math.max(1,Math.min(6,tmp.age-5)),points:0};sv("avs_u",U);music();sfx("ok");menu()}
+function menu(){const L=lvl();
+ show(`<h1>🌟 Aventura del Saber 🌟</h1><div class="tw"><div class="tch" id="tch">${TE[U.t]}</div><div class="bubble" id="bub">¡Hola, ${U.name}! Estás en <b>${L=="ini"?"Inicial 🧸":"Primaria 🎒"}</b>. ¿Qué quieres aprender hoy?</div></div>
+ <div class="sub">⭐ Mis puntos: <b id="pts">${U.points||0}</b></div><div class="sub">Nivel de dificultad:</div><div class="lv">${DN.map((x,i)=>`<button class="small lvb ${i==d?"on":""}" onclick="setD(${i})">${DC[i]} ${x}</button>`).join("")}</div>
+ <div class="menu">${MODES[L].map(x=>`<button class="mbtn" style="background:${x[3]}" onclick="start('${x[0]}')"><span>${x[1]}</span>${x[2]}<div class="st">${best[x[0]+d]?"⭐".repeat(best[x[0]+d]):"☆☆☆"}</div></button>`).join("")}</div>
+ <button class="small" style="margin-top:16px;background:#f39c12" onclick="showRanking(false)">🏆 Ver ranking</button><button class="small" style="margin-top:10px;background:#888" onclick="logoutUser()">🔄 Cambiar de jugador</button>`);mood("yay")}
+const setD=i=>{d=i;sv("avs_d",d);menu()};
+function start(m){mode=m;n=0;score=0;streak=0;used=[];if(m=="memoria")return startMem();if(m=="sopa")return startSopa();next()}
+function next(){if(n>=TOTAL){const s=score>=7?3:score>=4?2:1;return end(s,`Acertaste ${score} de ${TOTAL} a la primera`)}
+ locked=false;n++;let candidate,seenKey=`avs_seen_${mode}_${d}`,seen=ld(seenKey,[]),signature=q=>q.ord?q.text+"|"+q.items.map(x=>x.t).join("|"):(q.text||JSON.stringify(q));for(let tries=0;tries<100;tries++){candidate=mode=="ordenar"?makeOrd():G[mode]();if(!seen.includes(signature(candidate)))break;candidate=null;}if(!candidate){sv(seenKey,[]);seen=[];candidate=mode=="ordenar"?makeOrd():G[mode]();}seen.push(signature(candidate));if(seen.length>500)seen=seen.slice(-400);sv(seenKey,seen);cur={...candidate,miss:0};
+ cur.ord?renderOrd(cur):renderQ(cur)}
+function renderQ(q){show(hdr(`¡Tú puedes, ${U.name}!`)+`<div class="q"><div class="big">${q.emoji}</div><div class="qt">${q.text}</div><button class="listen" onclick="sayText(cur.text)">🔊 Escuchar pregunta</button><div class="opts">${q.opts.map((o,i)=>`<button class="opt" onclick="ans(${i})">${o}</button>`).join("")}</div><div class="fb" id="fb"></div></div>`)}
+function renderOrd(q){show(hdr("Toca en el orden correcto 👆")+`<div class="q"><div class="big">🔀</div><div class="qt">${q.text}</div><div class="slots">${q.sorted.map(()=>`<span class="slot">?</span>`).join("")}</div><div class="tiles">${q.items.map((x,i)=>`<button class="tile" onclick="tap(${i})">${x.t}</button>`).join("")}</div><div class="fb" id="fb"></div></div>`)}
+function tap(i){if(locked)return;const q=cur,b=document.querySelectorAll(".tile")[i];if(b.classList.contains("gone"))return;
+ if(q.items[i]===q.sorted[q.nx]){b.classList.add("gone");const s=document.querySelectorAll(".slot")[q.nx];s.textContent=q.items[i].t;s.classList.add("fill");sfx("tick",q.nx);q.nx++;if(q.nx==q.sorted.length)good()}else bad(b,false)}
+function ans(i){if(locked)return;const q=cur;q.opts[i]===q.ok?good(i):bad(document.querySelectorAll(".opt")[i],true)}
+function bad(b,dis){cur.miss++;streak=0;stats();b.classList.add("bad");dis?b.disabled=true:setTimeout(()=>b.classList.remove("bad"),500);fx("no");sayText(`Casi, ${U.name}. ${cur.hint}`);setBub(`¡Casi, ${U.name}! 💡 ${cur.hint}`);$("#fb").textContent="💡 "+cur.hint}
+function good(i){if(locked)return;locked=true;const q=cur,first=!q.miss;
+ if(first){score++;streak++;addPoints()}else streak=0;stats();
+ const b=i!==undefined&&document.querySelectorAll(".opt")[i];b&&b.classList.add("ok");
+ const k=first?(streak>=3?"sr":"ex"):"ok";
+ fx(k);sayText(first?`¡Muy bien, ${U.name}!`:`¡Ya lo lograste, ${U.name}!`);setBub(first?`¡Muy bien, ${U.name}!`:"¡Ya lo lograste!");const fb=$("#fb");if(fb)fb.innerHTML=`${first?"🌟 ¡Respuesta correcta!":"👏 ¡Lo conseguiste!"}<div class="learn"><b>📘 Aprende un poquito más</b>${learningText()}</div>`;const sc=scr;setTimeout(()=>{if(sc===scr)next()},3600)}
+function end(s,txt){const k=mode+d;if(!best[k]||s>best[k]){best[k]=s;sv("avs_b_"+U.uid,best)}
+ show(`<h1>¡Terminaste, ${U.name}! 🎊</h1><div class="stars">${[0,1,2].map(i=>`<span class="${i<s?"":"off"}" style="animation-delay:${i*.25}s">⭐</span>`).join("")}</div><div class="qt">${txt}</div>
+ <button class="mbtn" style="background:var(--b);width:100%;margin-bottom:12px" onclick="start(mode)">🔁 Jugar otra vez</button><button class="mbtn" style="background:var(--a);width:100%" onclick="menu()">🏠 Menú</button>`);
+ sfx("win");if(s>1)confetti(40)}
+/* sopa de letras */
+const SOPA={
+ini:[
+{n:"Animales",e:"🐾",w:[["GATO","El gato dice miau y caza ratones."],["PERRO","El perro es un buen amigo y cuida la casa."],["PATO","El pato nada en el agua y dice cuac."],["VACA","La vaca nos da leche."],["LORO","El loro puede imitar palabras."],["SAPO","El sapo salta y vive cerca del agua."],["OSO","El oso tiene mucho pelo y le gusta la miel."],["PEZ","El pez respira dentro del agua."],["LEON","El león es el rey de la selva."],["MONO","El mono sube a los árboles y come plátanos."]]},
+{n:"Frutas",e:"🍎",w:[["UVA","La uva crece en racimos."],["PERA","La pera es dulce y jugosa."],["MANGO","El mango es amarillo y muy dulce."],["COCO","El coco tiene agua por dentro."],["FRESA","La fresa es roja y pequeñita."],["LIMON","El limón es verde o amarillo y sabe ácido."],["MELON","El melón es grande y jugoso."],["PALTA","La palta es verde por dentro y se come con pan."],["SANDIA","La sandía es verde por fuera y roja por dentro."],["PLATANO","El plátano es amarillo y tiene mucha energía."]]},
+{n:"Colores",e:"🎨",w:[["ROJO","El rojo es el color de la fresa."],["AZUL","El azul es el color del cielo."],["VERDE","El verde es el color de las hojas."],["NEGRO","El negro es el color de la noche."],["BLANCO","El blanco es el color de la nieve."],["ROSA","El rosa es un color suave y alegre."],["GRIS","El gris es el color de las nubes de lluvia."],["MORADO","El morado se logra mezclando rojo y azul."]]},
+{n:"Mi cuerpo",e:"🧍",w:[["MANO","Con la mano podemos tomar cosas."],["OJO","Con los ojos vemos."],["BOCA","Con la boca hablamos y comemos."],["PIE","Con los pies caminamos."],["NARIZ","Con la nariz sentimos los olores."],["OREJA","Con las orejas oímos los sonidos."],["PELO","El pelo cubre la cabeza."],["DEDO","Cada mano tiene cinco dedos."],["BRAZO","El brazo une el hombro con la mano."],["CARA","En la cara están los ojos, la nariz y la boca."]]},
+{n:"La casa",e:"🏠",w:[["CASA","En la casa vive tu familia."],["MESA","En la mesa comemos."],["SILLA","La silla sirve para sentarse."],["CAMA","En la cama dormimos."],["PUERTA","Por la puerta entramos y salimos."],["LIBRO","En un libro hay cuentos e imágenes."],["LAPIZ","Con el lápiz escribimos y dibujamos."],["TAZA","La taza sirve para tomar líquidos."]]},
+{n:"La naturaleza",e:"🌳",w:[["SOL","El sol nos da luz y calor."],["LUNA","La luna brilla en la noche."],["FLOR","Las flores tienen colores y perfume."],["ARBOL","Los árboles nos dan sombra y aire limpio."],["NUBE","Las nubes traen la lluvia."],["RIO","El río lleva agua hasta el mar."],["MAR","En el mar viven peces y ballenas."],["LLUVIA","La lluvia hace crecer las plantas."],["CERRO","Un cerro es una elevación de tierra."]]}
+],
+pri:[
+{n:"Perú",e:"🇵🇪",w:[["LIMA","Lima es la capital del Perú."],["CUSCO","Cusco fue la capital del Imperio inca."],["ANDES","Los Andes son la cordillera que recorre el Perú."],["TITICACA","El Titicaca es uno de los lagos navegables más altos del mundo."],["AMAZONAS","El río Amazonas atraviesa la selva peruana."],["INCA","Los incas construyeron grandes caminos y ciudades."],["SELVA","La selva peruana tiene gran variedad de plantas y animales."],["COSTA","La costa peruana está junto al océano Pacífico."],["SIERRA","La sierra es la región de las montañas."],["QUENA","La quena es una flauta andina."],["LLAMA","La llama es un animal de los Andes."],["PAPA","El Perú tiene miles de variedades de papa."],["MAIZ","El maíz es un alimento muy antiguo en los Andes."],["CONDOR","El cóndor es un ave grande que vuela sobre los Andes."],["ICA","Ica es una región de la costa sur del Perú."],["NAZCA","Nazca es famosa por sus líneas misteriosas."]]},
+{n:"Animales del mundo",e:"🦁",w:[["DELFIN","El delfín es un mamífero muy inteligente."],["BALLENA","La ballena es un mamífero marino, no un pez."],["ELEFANTE","El elefante es el animal terrestre más grande."],["TIGRE","El tigre es un felino grande con rayas."],["JIRAFA","La jirafa tiene el cuello más largo entre los animales."],["AGUILA","El águila tiene una vista muy aguda."],["MURCIELAGO","El murciélago es el único mamífero que vuela."],["CANGURO","El canguro lleva a sus crías en una bolsa."],["PINGUINO","El pingüino es un ave que nada muy bien, pero no vuela."],["CONDOR","El cóndor es una de las aves voladoras más grandes."]]},
+{n:"Ciencias",e:"🔬",w:[["PLANETA","La Tierra es un planeta que gira alrededor del Sol."],["GRAVEDAD","La gravedad nos mantiene pegados al suelo."],["ENERGIA","El Sol es nuestra mayor fuente de energía."],["OXIGENO","Respiramos oxígeno, que producen las plantas."],["CELULA","La célula es la unidad básica de los seres vivos."],["VOLCAN","Un volcán expulsa lava y ceniza."],["PLANTA","Las plantas fabrican su alimento con la luz del sol."],["AGUA","El agua puede estar líquida, sólida o gaseosa."],["FUERZA","Una fuerza puede empujar o jalar un objeto."],["MATERIA","Todo lo que ocupa espacio es materia."]]},
+{n:"Cuerpo humano",e:"🫀",w:[["CORAZON","El corazón bombea la sangre por todo el cuerpo."],["PULMON","Los pulmones nos permiten respirar."],["CEREBRO","El cerebro controla todo lo que hacemos."],["HUESO","Un adulto tiene 206 huesos."],["MUSCULO","Los músculos nos permiten movernos."],["SANGRE","La sangre lleva oxígeno a todo el cuerpo."],["ESTOMAGO","En el estómago se digieren los alimentos."],["PIEL","La piel es el órgano más grande del cuerpo."],["DIENTE","Los dientes sirven para masticar."]]},
+{n:"Cuidemos el planeta",e:"🌱",w:[["RECICLAR","Reciclar ayuda a cuidar el planeta."],["BOSQUE","Los bosques limpian el aire."],["PLASTICO","El plástico tarda mucho en desaparecer."],["SEMILLA","De una semilla puede nacer un árbol."],["OCEANO","Los océanos cubren la mayor parte de la Tierra."],["AIRE","Necesitamos aire limpio para vivir."],["ARBOL","Un árbol da sombra, frutos y oxígeno."],["BASURA","La basura va en su tacho para no ensuciar."],["SOLAR","La energía solar viene del Sol y no contamina."]]},
+{n:"Inglés",e:"🇬🇧",w:[["HELLO","Hello significa hola."],["APPLE","Apple significa manzana."],["HOUSE","House significa casa."],["WATER","Water significa agua."],["GREEN","Green significa verde."],["BLUE","Blue significa azul."],["SCHOOL","School significa escuela."],["FRIEND","Friend significa amigo."],["BOOK","Book significa libro."],["YELLOW","Yellow significa amarillo."],["MOTHER","Mother significa madre."]]},
+{n:"Matemáticas",e:"🔢",w:[["SUMA","La suma junta cantidades."],["RESTA","La resta quita una cantidad a otra."],["TRIANGULO","El triángulo tiene tres lados."],["CUADRADO","El cuadrado tiene cuatro lados iguales."],["CIRCULO","El círculo no tiene lados rectos."],["NUMERO","Los números sirven para contar y medir."],["DECENA","Una decena es un grupo de diez."],["CENTENA","Una centena tiene cien unidades."],["MITAD","La mitad es una de dos partes iguales."],["ANGULO","Un ángulo se forma donde se juntan dos líneas."],["FRACCION","Una fracción representa una parte de un todo."]]},
+{n:"Comunicación",e:"📖",w:[["VERBO","El verbo expresa una acción."],["ORACION","Una oración expresa una idea completa."],["CUENTO","Un cuento tiene inicio, nudo y desenlace."],["POEMA","Un poema se escribe en versos."],["LETRA","Las letras forman las palabras."],["SILABA","Las palabras se dividen en sílabas."],["TEXTO","Un texto transmite ideas con palabras."],["AUTOR","El autor es quien escribe una obra."],["RIMA","En una rima se repiten sonidos al final."],["PUNTO","El punto cierra una oración."]]}
+]};
+let lastTh=-1;
+function startSopa(){
+ const ini=lvl()=="ini",N=ini?[5,6,7][d]:[8,9,10][d],K=[3,4,5][d]+(ini?0:1),dirs=ini?[[0,1],[1,0]]:[[0,1],[1,0],[1,1],[-1,1]];
+ const THS=SOPA[ini?"ini":"pri"];let ti;do{ti=rnd(THS.length)}while(ti===lastTh&&THS.length>1);lastTh=ti;const TH=THS[ti],facts={};
+ let g,words,tries=0;
+ do{
+  words=pick(TH.w.filter(x=>x[0].length<=N),K).sort((a,b)=>b[0].length-a[0].length);
+  g=Array.from({length:N},()=>Array(N).fill(""));let ok=true;
+  for(const[w]of words){let done=false;
+   for(let t=0;t<80&&!done;t++){
+    const[dr,dc]=dirs[rnd(dirs.length)],r=rnd(N),c=rnd(N),er=r+dr*(w.length-1),ec=c+dc*(w.length-1);
+    if(er<0||er>=N||ec<0||ec>=N)continue;
+    let fit=true;for(let i=0;i<w.length;i++){const x=g[r+dr*i][c+dc*i];if(x&&x!==w[i]){fit=false;break}}
+    if(!fit)continue;
+    for(let i=0;i<w.length;i++)g[r+dr*i][c+dc*i]=w[i];done=true}
+   if(!done){ok=false;break}}
+  if(ok)break
+ }while(++tries<30);
+ const L="AEIOUSNRLTCDMPBGFVHQJZ",cells=g.flat().map(x=>x||L[rnd(L.length)]);
+ words.forEach(x=>facts[x[0]]=x[1]);words=words.map(x=>x[0]);
+ cur={sopa:1,N,cells,words,facts,theme:TH.e+" "+TH.n,found:[],start:null,miss:0,locked:false};
+ show(hdr("¡Encuentra las palabras! 🔍",`Palabras: 0/${words.length}`)+`<div class="q"><div class="qt">${cur.theme}</div><div class="sub">Toca la primera y la última letra de cada palabra</div><div class="sg" style="grid-template-columns:repeat(${N},1fr)">${cells.map((l,i)=>`<button class="sc" onclick="sopaTap(${i})">${l}</button>`).join("")}</div><div class="wd">${words.map(w=>`<span id="w_${w}">${w}</span>`).join("")}</div><div class="fb" id="fb"></div></div>`);
+}
+function sopaBad(){cur.miss++;fx("no");setBub("¡Casi! Prueba otra vez 💡")}
+function sopaTap(i){const q=cur;if(!q||!q.sopa||q.locked)return;const B=document.querySelectorAll(".sc");
+ if(q.start===null){q.start=i;B[i].classList.add("sel");sfx("tick",1);return}
+ if(q.start===i){B[i].classList.remove("sel");q.start=null;return}
+ const N=q.N,r1=Math.floor(q.start/N),c1=q.start%N,r2=Math.floor(i/N),c2=i%N,dr=Math.sign(r2-r1),dc=Math.sign(c2-c1),len=Math.max(Math.abs(r2-r1),Math.abs(c2-c1))+1;
+ B[q.start].classList.remove("sel");q.start=null;
+ if(!(r1===r2||c1===c2||Math.abs(r2-r1)===Math.abs(c2-c1)))return sopaBad();
+ const idx=[];let w="";for(let k=0;k<len;k++){const j=(r1+dr*k)*N+c1+dc*k;idx.push(j);w+=q.cells[j]}
+ const rw=[...w].reverse().join(""),hit=q.words.find(x=>!q.found.includes(x)&&(x===w||x===rw));
+ if(!hit)return sopaBad();
+ q.found.push(hit);idx.forEach(j=>B[j].classList.add("found"));$("#w_"+hit).classList.add("done");
+ addPoints();sfx("ok");mood("yay");setBub("¡Muy bien, "+U.name+"! 🎉");$("#st").textContent=`Palabras: ${q.found.length}/${q.words.length}`;const fb=$("#fb");if(fb)fb.innerHTML=`<b>✅ ${hit}</b><div class="learn"><b>📘 Aprende un poquito más</b>${q.facts[hit]}</div>`;
+ if(q.found.length===q.words.length){q.locked=true;const sc=scr;setTimeout(()=>{if(sc===scr)end(q.miss<=2?3:q.miss<=5?2:1,`Encontraste ${q.words.length} palabras de ${q.theme}`)},1200)}}
+/* memoria */
+function startMem(){
+ const P=[3,4,6][d],pri=lvl()=="pri",cs=[];let S,two=true;
+ if(pri)S=rnd(2)?PA:MEM2;else{const r=d?rnd(3):0;S=r==0?things:r==1?LET:NUMW;two=r>0}
+ pick(S,P).forEach((x,i)=>{cs.push({id:i,t:x[0]});cs.push({id:i,t:two?x[1]:x[0]})});
+ cur={cs:shuffle(cs),open:[],done:0,tries:0,P,lock:true,preview:true};
+ show(hdr("¡Memoriza las cartas! 🧠","")+
+ `<div class="q"><div class="qt" id="memmsg">Mira todas las cartas durante unos segundos…</div>
+ <div class="mem" style="grid-template-columns:repeat(${P==3?3:4},1fr)">${cur.cs.map((c,i)=>`<button class="mc up" id="mem${i}" onclick="flip(${i})">${c.t}</button>`).join("")}</div>
+ <div class="fb" id="fb">Después se mezclarán y tendrás que encontrar las parejas.</div></div>`);
+ const sc=scr;
+ setTimeout(()=>{
+  if(sc!==scr)return;
+  cur.cs=shuffle(cur.cs);
+  cur.cs.forEach((c,i)=>{const b=$("#mem"+i);if(b){b.textContent=c.t;b.style.animation="cardmix .65s ease";}});
+  $("#memmsg").textContent="¡Se están barajando! Observa cómo cambian de lugar.";
+  setTimeout(()=>{
+   if(sc!==scr)return;
+   document.querySelectorAll(".mc").forEach(b=>{b.classList.remove("up");b.textContent="❓";b.style.animation="";});
+   cur.preview=false;cur.lock=false;
+   $("#memmsg").textContent="¡Ahora encuentra las parejas!";
+   $("#fb").textContent="Toca dos cartas para descubrirlas.";
+  },1000);
+ },2600);
+}
+function flip(i){const q=cur,B=document.querySelectorAll(".mc"),c=q.cs[i];if(q.lock||B[i].classList.contains("up")||B[i].classList.contains("dn"))return;
+ B[i].classList.add("up");B[i].textContent=c.t;sfx("tick",i%6);q.open.push(i);if(q.open.length<2)return;
+ q.tries++;$("#st").textContent="Intentos: "+q.tries;const[a,b]=q.open;q.open=[];
+ if(q.cs[a].id==q.cs[b].id){[a,b].forEach(k=>{B[k].classList.remove("up");B[k].classList.add("dn")});q.done++;sfx("ok");mood("yay");setBub("¡Pareja encontrada! 🎉");const sc=scr;if(q.done==q.P)setTimeout(()=>{if(sc===scr)end(q.tries<=q.P+2?3:q.tries<=q.P*2?2:1,`Lo lograste en ${q.tries} intentos`)},900)}
+ else{q.lock=true;setTimeout(()=>{[a,b].forEach(k=>{B[k].classList.remove("up");B[k].textContent="❓"});q.lock=false},900)}}
+$("#mus").textContent=snd?"🎵":"🔇";
+show('<h1>🌟 Aventura del Saber 🌟</h1><div class="q"><div class="qt">Cargando…</div></div>');
+auth.onAuthStateChanged(async user=>{if(authBusy)return;
+ if(user){try{await loadProfile(user);music();menu()}catch(e){welcome();if(e.code!=='noprofile'){const f=$('#fb');if(f)f.textContent=errMsg(e)}}}
+ else if(!U)welcome()});
+</script>
+</body>
+</html>
