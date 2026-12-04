@@ -1,0 +1,6 @@
+{
+  "appId": "com.aventuradelsaber.app",
+  "appName": "Aventura del Saber",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}
